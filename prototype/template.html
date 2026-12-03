@@ -7,138 +7,150 @@
 <style>
 .app {
   color-scheme: light;
-  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
-  --ring: rgba(11,11,11,0.10); --accent: #257de0; --accent-soft: #cce3fd; --neutral-bar: #c2c2c2;
-  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --crit-soft: #fdecec; --good-text: #006c10;
-  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+  --page: #f2f1f0; --surface: #ffffff; --soft: #f6f6f6; --ink: #1a1a1a; --ink-2: #757575; --grid: #ececec; --axis: #c9c9c9;
+  --accent: #257de0; --link: #0a7ad4; --neutral-bar: #cfcfcf; --dark: #1a1a1a;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --crit-soft: #fff0f0; --warn-soft: #fff7e0; --good-soft: #ecf8ee; --good-text: #006c10;
 }
 @media (prefers-color-scheme: dark) {
   .app {
     color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
-    --ring: rgba(255,255,255,0.10); --accent: #338ced; --accent-soft: #0e3d7e; --neutral-bar: #5a5a5a;
-    --crit-soft: #3a1c1c; --good-text: #53c556; --shadow: none;
+    --page: #0b0b0b; --surface: #191919; --soft: #222222; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --accent: #338ced; --link: #5aa9f0; --neutral-bar: #5a5a5a; --dark: #efefef;
+    --crit-soft: #3a1c1c; --warn-soft: #3a2f10; --good-soft: #143018; --good-text: #53c556;
   }
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.app { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--ink); min-height: 100vh; font-size: 14px; line-height: 1.45; }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 16px 20px 48px; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
-header h1 { font-size: 20px; margin: 0; }
-header .sub { color: var(--ink-2); font-size: 13px; }
+.app { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--page); color: var(--ink); min-height: 100vh; font-size: 15px; line-height: 1.45; padding-bottom: 240px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 40px; }
+a { color: var(--link); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 18px; }
+header h1 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+header .sub { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
 .spacer { flex: 1; }
-.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 3px; }
-.tabs button, .btn { border: 0; background: transparent; color: var(--ink); font: inherit; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
-.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
-.btn { border: 1px solid var(--ring); background: var(--surface); }
-.btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.seg-ctl { display: flex; gap: 4px; background: var(--surface); border-radius: 14px; padding: 4px; }
+.seg-ctl button { border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 10px; cursor: pointer; transition: background .2s; }
+.seg-ctl button[aria-selected="true"] { background: var(--dark); color: var(--surface); }
+.btn { border: 0; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 12px; cursor: pointer; }
+.btn:hover { background: var(--soft); }
+.btn.primary { background: var(--dark); color: var(--surface); }
+.btn:disabled { opacity: .4; cursor: default; }
+.card { background: var(--surface); border-radius: 24px; padding: 22px 24px; min-width: 0; }
 .grid { display: grid; gap: 16px; }
 .g4 { grid-template-columns: repeat(4, 1fr); }
-.g2 { grid-template-columns: 1.15fr 1fr; }
-@media (max-width: 960px) { .g4 { grid-template-columns: repeat(2, 1fr); } .g2 { grid-template-columns: 1fr; } }
-.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); min-width: 0; }
-.card h2 { font-size: 15px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
-.card .q { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
-.ref { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; cursor: pointer; background: transparent; font-weight: 600; }
-.ref:hover { background: var(--accent); color: #fff; }
-.tile .label { color: var(--ink-2); font-size: 13px; }
-.tile .value { font-size: 28px; font-weight: 650; margin: 4px 0 2px; }
-.tile .note { font-size: 12px; color: var(--ink-2); }
-.screen { display: none; }
-.screen.active { display: block; animation: fadeIn .35s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.light { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 13px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g-main { grid-template-columns: 1.6fr 1fr; }
+@media (max-width: 980px) { .g4 { grid-template-columns: repeat(2, 1fr); } .g2, .g-main { grid-template-columns: 1fr; } }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 14px; color: var(--ink-2); }
+.flow button { border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; border-radius: 999px; padding: 6px 12px 6px 6px; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.flow button:hover { background: var(--soft); }
+.num { width: 24px; height: 24px; border-radius: 50%; background: var(--dark); color: var(--surface); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sec { margin-bottom: 16px; scroll-margin-top: 16px; }
+.sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+.sec-h h2 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+.how { color: var(--ink-2); font-size: 14px; margin: 0 0 14px; max-width: 880px; }
+.how b { color: var(--ink); font-weight: 600; }
+.ref { font: inherit; font-size: 12px; font-weight: 700; color: var(--link); background: transparent; border: 1.5px solid currentColor; border-radius: 999px; padding: 0 8px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.ref:hover { background: var(--link); color: var(--surface); }
+.insight { background: var(--soft); border-radius: 16px; padding: 14px 16px; font-size: 14px; align-self: start; }
+.insight h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); margin: 0 0 8px; font-weight: 700; }
+.insight p { margin: 0 0 8px; } .insight p:last-child { margin: 0; }
+.tile .label { color: var(--ink-2); font-size: 14px; }
+.tile .value { font-size: 32px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -.01em; }
+.tile .note { font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.badge.good { background: var(--good-soft); color: var(--good-text); }
+.badge.warn { background: var(--warn-soft); color: var(--ink); }
+.badge.crit { background: var(--crit-soft); color: var(--crit); }
+.light { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .light i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
 .light.green i { background: var(--good); } .light.yellow i { background: var(--warn); } .light.red i { background: var(--crit); }
-.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--ring); white-space: nowrap; }
-.tag.top { border-color: var(--crit); color: var(--crit); }
-.tag.donor { background: var(--crit); color: #fff; border-color: var(--crit); }
-.tag.cand { border-color: var(--warn); }
-.tag.ok { border-color: var(--good); color: var(--good-text); }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { position: sticky; top: 0; background: var(--surface); z-index: 1; text-align: left; color: var(--ink-2); font-weight: 500; border-bottom: 1px solid var(--axis); padding: 6px 8px; white-space: nowrap; }
-td { border-bottom: 1px solid var(--grid); padding: 7px 8px; vertical-align: top; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+.tag.top { background: var(--dark); color: var(--surface); }
+.tag.donor { background: var(--crit); color: #fff; }
+.tag.cand { background: var(--warn-soft); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.tag.risk { background: var(--crit-soft); color: var(--crit); }
+.tag.give { background: var(--good-soft); color: var(--good-text); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--ink-2); font-weight: 500; font-size: 13px; border-bottom: 1px solid var(--grid); padding: 8px; white-space: nowrap; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+td { border-bottom: 1px solid var(--grid); padding: 10px 8px; vertical-align: middle; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 tr.row { cursor: pointer; }
-tr.row:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-tr.row.sel td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-tr.vrow td { font-weight: 600; cursor: pointer; }
-tr.prow td:first-child { padding-left: 26px; }
-#tree { font-size: 12.5px; } #tree td, #tree th { padding: 6px 6px; }
-.caret { display: inline-block; width: 14px; transition: transform .2s; }
-.open .caret { transform: rotate(90deg); }
-/* LTM */
-svg text { fill: var(--ink-2); font-size: 11px; font-family: inherit; }
-svg .val { fill: var(--ink); font-size: 12px; font-weight: 600; }
+tr.row:hover td { background: var(--soft); }
+tr.row.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.muted { color: var(--ink-2); }
+.small { font-size: 12.5px; }
+svg text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+svg .val { fill: var(--ink); font-size: 13px; font-weight: 700; }
 .bar-grow { transform-box: fill-box; transform-origin: bottom; animation: grow .8s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-/* matrix */
-.matrix { display: grid; grid-template-columns: 92px repeat(3, 1fr); grid-template-rows: auto repeat(3, minmax(74px, auto)); gap: 4px; }
-.mh { font-size: 12px; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.tree-head, .tree-row { display: grid; grid-template-columns: 16px minmax(130px, 1.2fr) 2fr 84px 100px; gap: 10px; align-items: center; }
+.tree-head { color: var(--ink-2); font-size: 13px; padding: 0 6px 6px; }
+.tree-row { padding: 10px 6px; border-bottom: 1px solid var(--grid); cursor: pointer; border-radius: 10px; }
+.tree-row:hover { background: var(--soft); }
+.tree-row.prod { padding-left: 24px; font-size: 14px; }
+.tree-row.total { cursor: default; font-weight: 800; border-bottom: 0; border-top: 2px solid var(--ink); border-radius: 0; margin-top: 4px; }
+.tree-row.total:hover { background: transparent; }
+.caret { transition: transform .2s; display: inline-block; color: var(--ink-2); }
+.open .caret { transform: rotate(90deg); }
+.bullet { position: relative; height: 14px; background: var(--grid); border-radius: 4px; }
+.bullet .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; width: 0; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.bullet .plan { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.fill.green { background: var(--good); } .fill.yellow { background: var(--warn); } .fill.red { background: var(--crit); }
+.eq { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.matrix { display: grid; grid-template-columns: 96px repeat(3, 1fr); grid-template-rows: auto repeat(3, minmax(78px, auto)); gap: 6px; }
+.mh { font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.mh b { color: var(--ink); }
 .mh.row { align-items: flex-start; text-align: left; }
-.cell { border-radius: 8px; border: 1px dashed var(--axis); padding: 18px 6px 6px; position: relative; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
-.cell.top { background: var(--crit-soft); border: 1px solid color-mix(in srgb, var(--crit) 40%, transparent); }
-.cell .who { position: absolute; top: 3px; left: 7px; font-size: 11px; color: var(--ink-2); }
-.cell.top .who { color: var(--crit); font-weight: 600; }
-.dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--ring); cursor: pointer; transition: transform .15s; animation: pop .5s cubic-bezier(.2,1.4,.4,1) both; }
-.dot:hover, .dot.hl { transform: scale(1.5); }
+.cell { border-radius: 14px; background: var(--soft); padding: 26px 8px 8px; position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.cell.top { background: var(--crit-soft); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--crit) 50%, transparent); }
+.cell .who { position: absolute; top: 6px; left: 10px; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+.cell.top .who { color: var(--crit); }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--surface); cursor: pointer; transition: transform .15s; animation: pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+.dot:hover, .dot:focus { transform: scale(1.5); outline: none; }
 .dot.green { background: var(--good); } .dot.yellow { background: var(--warn); } .dot.red { background: var(--crit); }
 @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-/* staff bars */
-.hbar { margin: 10px 0; }
-.hbar .lab { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-.track { height: 16px; background: var(--grid); border-radius: 4px; overflow: hidden; display: flex; gap: 2px; }
+.hbar { margin: 12px 0; }
+.hbar .lab { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+.track { height: 18px; background: var(--grid); border-radius: 6px; overflow: hidden; display: flex; gap: 2px; }
 .seg { height: 100%; transition: width .9s cubic-bezier(.2,.8,.2,1); width: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.chips button { border: 1px solid var(--ring); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
-.chips button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
-/* product card */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chips button { border: 0; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 12px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--dark); color: var(--surface); }
+.vsum { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; margin-bottom: 8px; color: var(--ink-2); }
+.vsum b { color: var(--ink); }
 .steps { display: grid; gap: 10px; }
-.step { border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; opacity: 0; transform: translateY(6px); animation: fadeIn .45s ease forwards; }
-.step h3 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
-.step .n { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13px; }
-.kv .k { color: var(--ink-2); }
-.kv .v { text-align: right; font-variant-numeric: tabular-nums; }
-.verdict { margin-top: 6px; font-weight: 600; }
+.step { background: var(--soft); border-radius: 16px; padding: 12px 14px; animation: fadeUp .45s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.step h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13.5px; }
+.kv .k { color: var(--ink-2); } .kv .v { text-align: right; font-variant-numeric: tabular-nums; }
+.verdict { margin-top: 8px; font-weight: 700; font-size: 14px; }
 .verdict.bad { color: var(--crit); } .verdict.good { color: var(--good-text); }
-.assume { font-size: 12px; color: var(--ink-2); border-left: 3px solid var(--warn); padding: 4px 8px; margin-top: 8px; }
-.formula { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
-/* scenario */
+.assume { font-size: 13px; color: var(--ink-2); background: var(--warn-soft); border-radius: 12px; padding: 8px 12px; margin-top: 10px; }
 .scen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.scen label { font-size: 12px; color: var(--ink-2); display: block; margin-bottom: 3px; }
-select, input[type=range] { width: 100%; font: inherit; }
-select { padding: 6px; border-radius: 8px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); }
+.scen label, .lbl { font-size: 13px; color: var(--ink-2); display: block; margin-bottom: 4px; }
+select { width: 100%; font: inherit; padding: 9px 10px; border-radius: 12px; border: 0; background: var(--soft); color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--dark); }
 .out { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.out .tile { border: 1px solid var(--ring); border-radius: 10px; padding: 8px 10px; }
-.out .tile .value { font-size: 20px; }
-/* tooltip */
-#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 12px; padding: 6px 9px; border-radius: 6px; max-width: 280px; opacity: 0; transition: opacity .12s; }
-/* drawer */
-#rules { position: fixed; top: 0; right: 0; height: 100vh; width: min(560px, 100%); background: var(--surface); border-left: 1px solid var(--ring); z-index: 40; transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1); overflow-y: auto; padding: 20px 22px 40px; box-shadow: -8px 0 24px rgba(0,0,0,.12); }
-#rules.open { transform: none; }
-#rules h2 { margin: 0 0 8px; font-size: 18px; }
-#rules h3 { font-size: 14px; margin: 18px 0 6px; display: flex; gap: 8px; align-items: center; }
-#rules p, #rules li { font-size: 13px; }
-#rules table { margin: 6px 0; }
-.calib { border: 1px solid var(--warn); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
-/* tour */
-#tour-shade { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-#tour-hole { position: fixed; z-index: 61; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(10,14,20,.55); transition: all .45s cubic-bezier(.2,.8,.2,1); pointer-events: none; outline: 2px solid var(--accent); }
-#tour-pop { position: fixed; z-index: 62; width: min(380px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: top .45s cubic-bezier(.2,.8,.2,1), left .45s cubic-bezier(.2,.8,.2,1); }
-#tour-pop .cnt { font-size: 12px; color: var(--ink-2); }
-#tour-pop h4 { margin: 4px 0 6px; font-size: 16px; }
-#tour-pop p { margin: 0 0 8px; font-size: 13.5px; }
-#tour-pop .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-.progress { height: 3px; background: var(--grid); border-radius: 2px; overflow: hidden; margin-top: 8px; }
-.progress div { height: 100%; background: var(--accent); transition: width .4s; }
+.out .o { background: var(--soft); border-radius: 14px; padding: 10px 12px; }
+.out .o .value { font-size: 20px; font-weight: 800; margin: 2px 0; }
+.screen { display: none; } .screen.active { display: block; animation: fadeUp .35s ease; }
+#tip { position: fixed; z-index: 80; pointer-events: none; background: var(--dark); color: var(--surface); font-size: 13px; padding: 8px 10px; border-radius: 10px; max-width: 320px; opacity: 0; transition: opacity .12s; }
+#tour-hole { position: fixed; z-index: 61; border-radius: 26px; box-shadow: 0 0 0 9999px rgba(10,10,10,.45); transition: all .45s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+#tour-dock { position: fixed; z-index: 62; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(760px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border-radius: 20px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+#tour-dock .cnt { font-size: 13px; color: var(--ink-2); }
+#tour-dock h4 { margin: 2px 0 6px; font-size: 18px; font-weight: 800; }
+#tour-dock p { margin: 0; font-size: 14.5px; }
+#tour-dock .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+#tour-dock .btn { background: var(--soft); }
+#tour-dock .btn.primary { background: var(--dark); color: var(--surface); }
+.progress { height: 4px; background: var(--grid); border-radius: 2px; overflow: hidden; margin-top: 12px; }
+.progress div { height: 100%; background: var(--dark); transition: width .4s; }
 .hidden { display: none !important; }
-.muted { color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -148,117 +160,113 @@ select { padding: 6px; border-radius: 8px; border: 1px solid var(--ring); backgr
   <header>
     <div>
       <h1>Портфель продуктов</h1>
-      <div class="sub">60 продуктов · 6 портфелей · 1500 ставок · <b>данные синтетические</b> · правила — <a href="https://github.com/pokirill/avito-pmo-portfolio/blob/main/docs/solution.md" target="_blank" rel="noopener">документ</a></div>
+      <div class="sub">Прототип к модели портфельного управления · 60 продуктов, 6 портфелей, 1500 ставок · <b>данные синтетические</b> · <a href="../docs/index.html" target="_blank" rel="noopener">документ с правилами</a></div>
     </div>
     <div class="spacer"></div>
-    <div class="tabs" role="tablist" data-tour="tabs">
+    <div class="seg-ctl" role="tablist">
       <button role="tab" aria-selected="true" data-screen="company">Компания</button>
       <button role="tab" aria-selected="false" data-screen="vertical">Вертикаль и продукт</button>
     </div>
-    <button class="btn" id="btn-rules" data-tour="rules-btn">Как считается</button>
-    <button class="btn primary" id="btn-tour">▶ Обучение</button>
+    <button class="btn primary" id="btn-tour">▶ Как пользоваться</button>
   </header>
 
-  <!-- ЭКРАН 1 -->
   <section class="screen active" id="company">
-    <div class="grid g4" data-tour="kpi" style="margin-bottom:16px">
-      <div class="card tile"><div class="label">Разрыв с LTM, год 3</div><div class="value" id="k-gap">—</div><div class="note">не хватает роста выручки · <button class="ref" data-ref="2.5">§2.5</button></div></div>
-      <div class="card tile"><div class="label">Решает топ-менеджмент</div><div class="value" id="k-top">—</div><div class="note" id="k-top-n">—</div></div>
-      <div class="card tile"><div class="label">Запрошено ставок / можно найти</div><div class="value" id="k-req">—</div><div class="note">резерв + доноры · <button class="ref" data-ref="2.4">§2.4</button></div></div>
-      <div class="card tile"><div class="label">Доля долгих ставок</div><div class="value" id="k-long">—</div><div class="note">цель 10% · <button class="ref" data-ref="2.4">§2.4</button></div></div>
+    <div class="grid g4" style="margin-bottom:16px" id="kpi"></div>
+
+    <div class="flow">Встреча ревью идёт по шагам:
+      <button data-go="s-ltm"><span class="num">1</span>Сколько роста не хватает</button>
+      <button data-go="s-tree"><span class="num">2</span>Где проблемы</button>
+      <button data-go="s-matrix"><span class="num">3</span>Кто решает</button>
+      <button data-go="s-staff"><span class="num">4</span>Откуда взять ставки</button>
     </div>
 
-    <div class="grid g2" style="margin-bottom:16px">
-      <div class="card" data-tour="ltm">
-        <h2>Хватает ли продуктов на LTM <button class="ref" data-ref="2.5">§2.5</button></h2>
-        <p class="q">Прирост выручки к текущему году, млрд ₽: что бизнес даст сам + что добавят продукты (с поправкой на точность) против цели.</p>
-        <div id="ltm-chart"></div>
-        <div class="legend">
-          <span><i class="sw" style="background:var(--neutral-bar)"></i>бизнес сам</span>
-          <span><i class="sw" style="background:var(--accent)"></i>продукты, с поправкой</span>
-          <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--crit) 0 3px,transparent 3px 6px);border:1px solid var(--crit)"></i>разрыв</span>
-          <span><i class="sw" style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>обещано без поправки</span>
-        </div>
-      </div>
-      <div class="card" data-tour="tree">
-        <h2>Дерево P&amp;L <button class="ref" data-ref="1.1">§1.1</button></h2>
-        <p class="q">Вертикаль → продукты. Нажмите на вертикаль, чтобы раскрыть. Выручка и EBITDA — млн ₽ за полугодие, денежные продукты.</p>
-        <div style="overflow-x:auto"><table id="tree"></table></div>
+    <div class="card sec" id="s-ltm">
+      <div class="sec-h"><span class="num">1</span><h2>Хватает ли продуктов на долгосрочный план (LTM)</h2><a class="ref" data-ref="2.5">§2.5</a></div>
+      <p class="how"><b>Как читать:</b> столбик — сколько выручки компания должна прибавить к текущему году. Серое бизнес даст сам, синее — продукты, <b>уже с поправкой на то, как команды выполняли прошлые обещания</b>. Пунктир — сколько продукты обещали без поправки. Заштриховано — разрыв.</p>
+      <div class="grid g-main">
+        <div><div id="ltm-chart"></div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--neutral-bar)"></i>бизнес сам</span>
+            <span><i class="sw" style="background:var(--accent)"></i>продукты, с поправкой</span>
+            <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--crit) 0 3px,var(--crit-soft) 3px 6px)"></i>разрыв</span>
+            <span><i class="sw" style="height:0;border-top:2px dashed var(--ink-2);border-radius:0"></i>обещано без поправки</span>
+            <span><i class="sw" style="height:0;border-top:3px solid var(--ink);border-radius:0"></i>цель LTM</span>
+          </div></div>
+        <div class="insight" id="ltm-insight"></div>
       </div>
     </div>
 
-    <div class="grid g2">
-      <div class="card" data-tour="matrix">
-        <h2>Матрица рисков: кто решает <button class="ref" data-ref="1.3">§1.3</button></h2>
-        <p class="q">Строки — стоимость продукта (трети), столбцы — вероятность провала (сумма 4 ответов). Точка — продукт, цвет — его светофор. Нажмите на точку, чтобы открыть карточку.</p>
+    <div class="card sec" id="s-tree">
+      <div class="sec-h"><span class="num">2</span><h2>Где проблемы: дерево P&amp;L</h2><a class="ref" data-ref="1.1">§1.1</a></div>
+      <p class="how"><b>Как читать:</b> компания = сумма вертикалей, вертикаль = сумма своих продуктов. Полоса — выручка за полугодие: заливка — факт, чёрная черта — план. Цвет — выполнение плана: <span class="light green"><i></i>90% и больше</span> <span class="light yellow"><i></i>70–90%</span> <span class="light red"><i></i>меньше 70%</span>. Нажмите на вертикаль — раскроются её продукты.</p>
+      <div class="grid g-main">
+        <div><div class="tree-head"><span></span><span>Вертикаль</span><span>Выручка: факт и план</span><span style="text-align:right">Выполнено</span><span style="text-align:right">EBITDA факт / план</span></div><div id="tree"></div><div class="eq">Выручка и EBITDA — млн ₽ за полугодие, продукты с денежным обещанием.</div></div>
+        <div class="insight" id="tree-insight"></div>
+      </div>
+    </div>
+
+    <div class="card sec" id="s-matrix">
+      <div class="sec-h"><span class="num">3</span><h2>Кто решает: матрица рисков</h2><a class="ref" data-ref="1.3">§1.3</a><a class="ref" data-ref="1.2">§1.2</a></div>
+      <p class="how"><b>Как читать:</b> строка — сколько продукт стоит в год (все продукты делим на три равные группы). Столбец — вероятность провала: сумма 4 ответов по 1–3 балла (выполнен ли план, когда окупится, доказан ли эффект, подтверждены ли зависимости). <b>Красные клетки решает топ-менеджмент</b>, остальное — руководитель вертикали. Точка — продукт, цвет — выполнение плана. Наведите — увидите расчёт, нажмите — откроется карточка.</p>
+      <div class="grid g-main">
         <div class="matrix" id="matrix"></div>
+        <div class="insight" id="matrix-insight"></div>
       </div>
-      <div class="grid" style="gap:16px">
-        <div class="card" data-tour="staff">
-          <h2>Откуда взять ставки <button class="ref" data-ref="2.4">§2.4</button></h2>
-          <p class="q">Сумма запросов против того, что можно найти без сокращений.</p>
-          <div id="staff"></div>
-        </div>
-        <div class="card" data-tour="toplist">
-          <h2>Список для топ-менеджмента <button class="ref" data-ref="1.2">§1.2</button></h2>
-          <p class="q">Почему каждый продукт сюда попал.</p>
-          <div style="max-height:250px;overflow:auto"><table id="toplist"></table></div>
-        </div>
+    </div>
+
+    <div class="card sec" id="s-staff">
+      <div class="sec-h"><span class="num">4</span><h2>Откуда взять ставки</h2><a class="ref" data-ref="2.4">§2.4</a></div>
+      <p class="how"><b>Как читать:</b> сколько ставок просят продукты против того, что можно найти без сокращений: свободный резерв, ставки доноров (красные второе полугодие подряд) и кандидатов в доноры (красные сейчас, слабейшие по отдаче, зрелые, дубли). Кому дать — решает очередь на экране «Вертикаль и продукт».</p>
+      <div class="grid g-main">
+        <div id="staff"></div>
+        <div class="insight" id="staff-insight"></div>
       </div>
     </div>
   </section>
 
-  <!-- ЭКРАН 2 -->
   <section class="screen" id="vertical">
-    <div class="chips" id="vchips" data-tour="vchips"></div>
-    <div class="grid g2">
-      <div class="card" data-tour="table">
-        <h2>Продукты <button class="ref" data-ref="2.1">§2.1–2.2</button></h2>
-        <p class="q">Два светофора: продукт — какой результат; команда — сможет ли с пользой потратить новые ставки. Метки: <span class="tag top">топ</span> решает топ, <span class="tag cand">кандидат</span> / <span class="tag donor">донор</span> — доноры, «под угрозой» — ожидание ниже 70% плана. Нажмите строку — справа карточка.</p>
-        <div style="overflow:auto;max-height:78vh"><table id="ptable"></table></div>
+    <div class="chips" id="vchips"></div>
+    <div class="grid g2" style="align-items:start">
+      <div class="card" id="c-table">
+        <div class="sec-h"><h2 id="vtitle">Продукты</h2><a class="ref" data-ref="2.1">§2.1</a><a class="ref" data-ref="2.2">§2.2</a></div>
+        <p class="how"><b>Как читать:</b> у продукта два светофора. <b>Результат</b> — выполнил ли план. <b>Команда</b> — сможет ли с пользой потратить новые ставки (сколько времени уходит на исправления, сколько A/B-тестов доведено). <b>Решение</b> — что делаем по правилам. Нажмите строку — справа расчёт по шагам.</p>
+        <div class="vsum" id="vsum"></div>
+        <div style="overflow:auto;max-height:70vh"><table id="ptable"></table></div>
       </div>
-      <div class="grid" style="gap:16px;align-content:start">
-        <div class="card" data-tour="card">
-          <div id="pcard"></div>
-        </div>
-        <div class="card" data-tour="scenario">
-          <h2>Сценарий: что если передвинуть ставки <button class="ref" data-ref="2.3">§2.3–2.4</button></h2>
-          <p class="q">Забираем ставки у одного продукта и отдаём другому — видно, что станет с выручкой и с правилом ±20%.</p>
+      <div class="grid" style="gap:16px">
+        <div class="card" id="c-card"><div id="pcard"></div></div>
+        <div class="card" id="c-scen">
+          <div class="sec-h"><h2>Что если передвинуть ставки</h2><a class="ref" data-ref="2.3">§2.3</a></div>
+          <p class="how">Забираем ставки у одного продукта и отдаём другому — видно, что станет с выручкой и с правилом «не больше 20% команды за полгода».</p>
           <div class="scen">
             <div><label for="s-from">Забираем у</label><select id="s-from"></select></div>
             <div><label for="s-to">Отдаём</label><select id="s-to"></select></div>
           </div>
-          <label for="s-n" style="font-size:12px;color:var(--ink-2);display:block;margin-top:10px">Сколько ставок: <b id="s-nv">3</b></label>
+          <label for="s-n" class="lbl" style="margin-top:10px">Сколько ставок: <b id="s-nv">3</b></label>
           <input type="range" id="s-n" min="1" max="12" value="3">
           <div class="out" id="s-out"></div>
-          <div class="formula" id="s-formula"></div>
+          <p class="small muted" id="s-formula"></p>
         </div>
       </div>
     </div>
   </section>
 </div>
 
-<!-- Правила -->
-<aside id="rules" aria-label="Как считается">
-  <div style="display:flex;align-items:center"><h2>Как считается</h2><div class="spacer"></div><button class="btn" id="rules-close">Закрыть ✕</button></div>
-  <p class="muted">Все правила из документа — коротко. Пороги стартовые, их калибрует PMO на данных первого цикла.</p>
-  <div id="rules-body"></div>
-</aside>
-
 <div id="tip"></div>
 <div id="tour-hole" class="hidden"></div>
-<div id="tour-pop" class="hidden" role="dialog" aria-live="polite">
+<div id="tour-dock" class="hidden" role="dialog" aria-live="polite">
   <div class="cnt" id="t-cnt"></div>
   <h4 id="t-title"></h4>
   <p id="t-text"></p>
   <div class="progress"><div id="t-prog"></div></div>
-  <div class="row"><button class="btn" id="t-skip">Пропустить</button><div class="spacer"></div><button class="btn" id="t-back">← Назад</button><button class="btn primary" id="t-next">Дальше →</button></div>
+  <div class="row"><button class="btn" id="t-skip">Закрыть</button><div class="spacer"></div><button class="btn" id="t-back">← Назад</button><button class="btn primary" id="t-next">Дальше →</button></div>
 </div>
 </div>
 
 <script>/*MODEL*/</script>
 <script>
 const DATA = /*DATA*/;
+const DOC = "../docs/index.html";
 const PS = PMO.computeAll(DATA);
 const PF = PMO.portfolio(PS, DATA);
 const R = PMO.RULES;
@@ -267,359 +275,336 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const fmt = (x, d = 0) => (x == null || isNaN(x)) ? "—" : x.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (x, d = 0) => fmt(x * 100, d) + "%";
 const LIGHT = { green: "зелёный", yellow: "жёлтый", red: "красный" };
-const light = (c) => `<span class="light ${c}"><i></i>${LIGHT[c]}</span>`;
-const unit = (p) => p.unit;
-const dotOnly = (c) => `<span class="light ${c}" title="${LIGHT[c]}" aria-label="${LIGHT[c]}"><i></i></span>`;
+const light = (c, t) => `<span class="light ${c}"><i></i>${t || LIGHT[c]}</span>`;
+const execLight = (x) => x >= R.productLight.green ? "green" : x >= R.productLight.red ? "yellow" : "red";
 const COST = DATA.meta.cost_per_fte;
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + " " + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
 let selected = PS.find((p) => p.name === "Помощник продавца");
-let vfilter = "Горизонталь";
+let vfilter = selected.vertical;
 
-/* ---------- tooltip ---------- */
+const RULE_TIP = {
+  "1.1": "Продукт → вертикаль → компания: одни цифры на всех уровнях. Продукт коммитится в деньги, сделки или внутреннюю метрику; сравниваем внутри типа.",
+  "1.2": "К топу, если любое: красная клетка матрицы; ставки из другой вертикали или резерва; ≥5% годового роста компании; закон или регулятор.",
+  "1.3": "Матрица = стоимость (трети портфеля) × вероятность провала (4 ответа по 1–3 балла: план, окупаемость, доказанность, зависимости).",
+  "2.1": "Продукт: ≥90% плана — зелёный, 70–90% — жёлтый, <70% — красный. Команда: исправления <30% времени и есть успешные A/B — зелёная; >50% или нет доведённых тестов — красная.",
+  "2.2": "Оба зелёные — кандидат на ставки; продукт зелёный, команда красная — сначала техдолг; продукт красный — разбор причин, кандидат в доноры.",
+  "2.3": "Отдача новой ставки = (прогноз × точность прошлых прогнозов − что продукт даёт сейчас) ÷ новые ставки. Даём, если план ≥80%, команда не красная, продукт не кандидат в доноры.",
+  "2.4": "Кандидат в доноры: красный, нижние 20% по отдаче, зрелый, дубль. Донор — красный второе полугодие подряд. Резерв на новое 4–8%, на долгие ставки до 10%.",
+  "2.5": "По каждому году: цель LTM − что бизнес даст сам − что добавят продукты с поправкой = разрыв. Разрыв на 2–3 года закрывают только долгие ставки.",
+};
+
 const tip = $("#tip");
 function showTip(html, e) { tip.innerHTML = html; tip.style.opacity = 1; moveTip(e); }
-function moveTip(e) { const x = Math.min(e.clientX + 14, innerWidth - 300); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+function moveTip(e) { const w = tip.offsetWidth || 320; tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - w - 10)) + "px"; tip.style.top = (e.clientY + 16) + "px"; }
 function hideTip() { tip.style.opacity = 0; }
-function bindTip(el, html) { el.addEventListener("mouseenter", (e) => showTip(typeof html === "function" ? html() : html, e)); el.addEventListener("mousemove", moveTip); el.addEventListener("mouseleave", hideTip); }
-
-/* ---------- count-up ---------- */
+function bindTip(el, html) {
+  const get = () => (typeof html === "function" ? html() : html);
+  el.addEventListener("mouseenter", (e) => showTip(get(), e)); el.addEventListener("mousemove", moveTip); el.addEventListener("mouseleave", hideTip);
+  el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); showTip(get(), { clientX: r.left, clientY: r.bottom }); }); el.addEventListener("blur", hideTip);
+}
+function wireRefs(root = document) {
+  $$(".ref[data-ref]", root).forEach((a) => {
+    if (a.dataset.wired) return; a.dataset.wired = 1;
+    a.setAttribute("href", `${DOC}#s${a.dataset.ref.replace(".", "-")}`); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener");
+    bindTip(a, `<b>§${a.dataset.ref}.</b> ${RULE_TIP[a.dataset.ref] || ""}<br><span style="opacity:.7">Нажмите — откроется раздел документа</span>`);
+  });
+}
 function countUp(el, to, d = 0, suffix = "") {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) { el.textContent = fmt(to, d) + suffix; return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(to, d) + suffix; return; }
   const t0 = performance.now(), dur = 900;
   const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e, d) + suffix; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
-/* ---------- KPI ---------- */
 function renderKPI() {
-  const y3 = PF.ltm[2];
-  countUp($("#k-gap"), y3.gap_bn, 1, " млрд ₽");
-  const top = PF.top, totalCost = PS.reduce((s, p) => s + p.cost, 0), topCost = top.reduce((s, p) => s + p.cost, 0);
-  countUp($("#k-top"), top.length, 0, " продуктов");
-  $("#k-top-n").innerHTML = `${pct(topCost / totalCost)} затрат · цель 12–15 · <button class="ref" data-ref="1.2">§1.2</button>`;
+  const y3 = PF.ltm[2], top = PF.top.length;
   const avail = DATA.meta.reserve_new_now + PF.donorFte + PF.candidateFte;
-  $("#k-req").textContent = `${PF.requests} / ${avail}`;
-  countUp($("#k-long"), PF.longFte / DATA.meta.total_fte * 100, 1, "%");
+  const longShare = PF.longFte / DATA.meta.total_fte;
+  const tiles = [
+    { label: "Не хватает до LTM через 3 года", v: y3.gap_bn, d: 1, s: " млрд ₽", badge: y3.gap_bn > 0 ? ["warn", "нужны долгие ставки"] : ["good", "хватает"], ref: "2.5" },
+    { label: "Решает топ-менеджмент", v: top, d: 0, s: " из 60", badge: top >= 12 && top <= 15 ? ["good", "в цели 12–15"] : ["warn", "калибровать пороги"], ref: "1.2" },
+    { label: "Просят ставок / можно найти", text: `${PF.requests} / ${avail}`, badge: PF.requests <= avail ? ["good", "без сокращений"] : ["crit", "не хватает"], ref: "2.4" },
+    { label: "Ставки на долгие проекты", v: longShare * 100, d: 1, s: "%", badge: longShare >= DATA.meta.long_bets_target ? ["good", "цель ≥ 10%"] : ["warn", "ниже цели 10%"], ref: "2.4" },
+  ];
+  $("#kpi").innerHTML = tiles.map((t, i) => `<div class="card tile"><div class="label">${t.label}</div><div class="value" id="kv${i}">${t.text || ""}</div><div class="note"><span class="badge ${t.badge[0]}">${t.badge[0] === "good" ? "✓" : "!"} ${t.badge[1]}</span><a class="ref" data-ref="${t.ref}">§${t.ref}</a></div></div>`).join("");
+  tiles.forEach((t, i) => { if (t.v != null) countUp($("#kv" + i), t.v, t.d, t.s); });
 }
 
-/* ---------- LTM bridge ---------- */
 function renderLTM() {
-  const W = 520, H = 260, m = { l: 40, r: 40, t: 24, b: 30 };
+  const W = 560, H = 270, m = { l: 36, r: 56, t: 26, b: 30 };
   const max = Math.ceil(Math.max(...PF.ltm.map((y) => Math.max(y.target_growth_bn, y.base_growth_bn + y.promised_bn))) / 5) * 5;
   const yS = (v) => m.t + (H - m.t - m.b) * (1 - v / max);
-  const bw = 64, gx = (W - m.l - m.r) / PF.ltm.length;
+  const bw = 72, gx = (W - m.l - m.r) / PF.ltm.length;
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Мост LTM по годам">
-  <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--crit-soft)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--crit)" stroke-width="2.5"/></pattern></defs>`;
-  for (let v = 0; v <= max; v += 5) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${yS(v) + 4}" text-anchor="end">${v}</text>`;
-  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yS(0)}" y2="${yS(0)}" stroke="var(--axis)"/>`;
+  <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--crit-soft)"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--crit)" stroke-width="3"/></pattern></defs>`;
+  for (let v = 0; v <= max; v += 5) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${yS(v) + 4}" text-anchor="end">${v}</text>`;
   PF.ltm.forEach((y, i) => {
     const cx = m.l + gx * i + gx / 2, x = cx - bw / 2;
     const b = y.base_growth_bn, p = Math.max(0, y.products_bn), g = Math.max(0, y.gap_bn);
-    const seg = (from, val, fill, cls, tipHtml, delay) => {
+    const seg = (from, val, fill, tipHtml, delay, top) => {
       const y1 = yS(from + val), h = yS(from) - y1 - (from > 0 ? 2 : 0);
-      return h > 0 ? `<rect class="bar-grow ${cls}" x="${x}" y="${y1}" width="${bw}" height="${h}" rx="${cls === 'gap' ? 4 : 0}" fill="${fill}" style="animation-delay:${delay}ms" data-tip="${tipHtml}"/>` : "";
+      return h > 0 ? `<rect class="bar-grow" x="${x}" y="${y1}" width="${bw}" height="${h}" rx="${top ? 4 : 0}" fill="${fill}" style="animation-delay:${delay}ms" data-tip="${tipHtml}"/>` : "";
     };
-    s += seg(0, b, "var(--neutral-bar)", "base", `${y.year}: бизнес сам — ${fmt(b, 1)} млрд`, i * 120);
-    s += seg(b, p, "var(--accent)", "prod", `${y.year}: продукты с поправкой — ${fmt(p, 1)} млрд (обещали ${fmt(y.promised_bn, 1)})`, 300 + i * 120);
-    s += seg(b + p, g, "url(#hatch)", "gap", `${y.year}: разрыв — ${fmt(g, 1)} млрд`, 600 + i * 120);
-    const pr = yS(b + y.promised_bn);
-    s += `<line x1="${x - 6}" x2="${x + bw + 6}" y1="${pr}" y2="${pr}" stroke="var(--ink-2)" stroke-dasharray="4 3" data-tip="${y.year}: обещано без поправки — ${fmt(b + y.promised_bn, 1)} млрд"/>`;
-    s += `<line x1="${x - 10}" x2="${x + bw + 10}" y1="${yS(y.target_growth_bn)}" y2="${yS(y.target_growth_bn)}" stroke="var(--ink)" stroke-width="2"/>`;
-    s += `<text class="val" x="${cx}" y="${Math.min(yS(y.target_growth_bn), pr) - 6}" text-anchor="middle">цель ${fmt(y.target_growth_bn, 1)}</text>`;
-    if (g > 0.05) s += `<text x="${x + bw + 12}" y="${yS(b + p + g / 2) + 4}" style="fill:var(--crit);font-weight:600">−${fmt(g, 1)}</text>`;
-    s += `<text x="${cx}" y="${H - 10}" text-anchor="middle">${y.year}</text>`;
+    s += seg(0, b, "var(--neutral-bar)", `<b>${y.year}</b><br>бизнес сам: ${fmt(b, 1)} млрд`, i * 120);
+    s += seg(b, p, "var(--accent)", `<b>${y.year}</b><br>продукты с поправкой: +${fmt(p, 1)} млрд<br>обещали без поправки: +${fmt(y.promised_bn, 1)} млрд`, 300 + i * 120, g <= 0.05);
+    s += seg(b + p, g, "url(#hatch)", `<b>${y.year}</b><br>разрыв: ${fmt(g, 1)} млрд`, 600 + i * 120, true);
+    const pr = yS(b + y.promised_bn), tg = yS(y.target_growth_bn);
+    s += `<line x1="${x - 4}" x2="${x + bw + 4}" y1="${pr}" y2="${pr}" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s += `<line x1="${x - 8}" x2="${x + bw + 8}" y1="${tg}" y2="${tg}" stroke="var(--ink)" stroke-width="3"/>`;
+    s += `<text class="val" x="${cx}" y="${Math.min(tg, pr) - 8}" text-anchor="middle">цель ${fmt(y.target_growth_bn, 1)}</text>`;
+    if (g > 0.05) s += `<text x="${x + bw + 10}" y="${yS(b + p + g / 2) + 4}" style="fill:var(--crit);font-weight:700">−${fmt(g, 1)}</text>`;
+    else s += `<text x="${x + bw + 10}" y="${tg + 5}" style="fill:var(--good-text);font-weight:700">✓</text>`;
+    s += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${y.year}</text>`;
   });
-  s += `</svg>`;
-  $("#ltm-chart").innerHTML = s;
+  $("#ltm-chart").innerHTML = s + `</svg>`;
   $$("#ltm-chart [data-tip]").forEach((el) => bindTip(el, el.dataset.tip));
+  const [y1, , y3] = PF.ltm, lost = y3.promised_bn - y3.products_bn;
+  $("#ltm-insight").innerHTML = `<h3>Что видно</h3>
+    <p>${y1.gap_bn <= 0.1 ? `<b>Год 1 — успеваем:</b> бизнес и текущие продукты закрывают цель.` : `<b>Год 1 — почти успеваем:</b> не хватает ${fmt(y1.gap_bn, 1)} млрд.`}</p>
+    <p><b>Год 3 — не хватает ${fmt(y3.gap_bn, 1)} млрд.</b> Текущие продукты этот разрыв не закроют — нужны долгие ставки с эффектом через 2–3 года.</p>
+    <p class="muted">Поправка на точность срезает обещания продуктов на ${fmt(lost, 1)} млрд к третьему году — без неё разрыв не был бы виден.</p>`;
 }
 
-/* ---------- P&L tree ---------- */
 function renderTree() {
   const open = new Set();
+  const row = (cls, attrs, name, fact, plan, eb, ebp, w, extra) => {
+    const ex = fact / plan, c = execLight(ex);
+    return `<div class="tree-row ${cls}" ${attrs}><span class="caret">${cls.includes("vert") ? "▸" : ""}</span><span>${name}${extra || ""}</span>
+      <span class="bullet" data-tip="факт ${fmt(fact)} из ${fmt(plan)} млн ₽"><span class="fill ${c}" data-w="${(fact / w * 100).toFixed(1)}%"></span><span class="plan" style="left:calc(${(plan / w * 100).toFixed(1)}% - 1px)"></span></span>
+      <span style="text-align:right">${light(c, pct(ex))}</span><span class="small" style="text-align:right">${fmt(eb)} / ${fmt(ebp)}</span></div>`;
+  };
   const draw = () => {
-    let h = `<thead><tr><th>Вертикаль / продукт</th><th class="num">Ставки</th><th class="num">Выручка<br>план / факт</th><th class="num">EBITDA<br>план / факт</th><th title="светофор; кр. — сколько красных продуктов">Статус</th></tr></thead><tbody>`;
+    const vmax = Math.max(...PF.verticals.map((v) => Math.max(v.revPlan, v.revFact))) * 1.05;
+    let h = "";
     PF.verticals.forEach((v) => {
       const isOpen = open.has(v.name);
-      const ex = v.revFact / v.revPlan;
-      const vl = ex >= R.productLight.green ? "green" : ex >= R.productLight.red ? "yellow" : "red";
-      h += `<tr class="vrow ${isOpen ? "open" : ""}" data-v="${v.name}"><td><span class="caret">▸</span>${v.name}</td><td class="num">${v.fte}</td><td class="num">${fmt(v.revPlan)} / ${fmt(v.revFact)}</td><td class="num">${fmt(v.ebPlan)} / ${fmt(v.ebFact)}</td><td style="white-space:nowrap">${dotOnly(vl)}${v.red ? ` <span class="muted">${v.red} кр.</span>` : ""}</td></tr>`;
-      if (isOpen) PS.filter((p) => p.vertical === v.name).forEach((p) => {
-        h += `<tr class="prow row" data-id="${p.id}"><td>${p.name}</td><td class="num">${p.fte}</td><td class="num">${p.type === "деньги" ? fmt(p.plan_h) + " / " + fmt(p.fact_h) : `<span class="muted">${p.type}</span>`}</td><td class="num">${p.type === "деньги" ? fmt(p.ebitda_plan_h) + " / " + fmt(p.ebitda_fact_h) : "—"}</td><td>${dotOnly(p.s.productLight)}</td></tr>`;
-      });
+      h += row(`vert ${isOpen ? "open" : ""}`, `data-v="${v.name}" tabindex="0"`, `<b>${v.name}</b>`, v.revFact, v.revPlan, v.ebFact, v.ebPlan, vmax,
+        v.red ? `<br><span class="tag risk">${plural(v.red, "красный продукт", "красных продукта", "красных продуктов")}</span>` : "");
+      if (isOpen) {
+        const ps = PS.filter((p) => p.vertical === v.name && p.type === "деньги");
+        const pmax = Math.max(...ps.map((p) => Math.max(p.plan_h, p.fact_h))) * 1.05;
+        ps.forEach((p) => (h += row("prod", `data-id="${p.id}"`, p.name, p.fact_h, p.plan_h, p.ebitda_fact_h, p.ebitda_plan_h, pmax)));
+        const other = PS.filter((p) => p.vertical === v.name && p.type !== "деньги");
+        if (other.length) h += `<div class="small muted" style="padding:6px 0 8px 28px">Без выручки — считаются в дереве метрик вертикали: ${other.map((p) => p.name).join(", ")}</div>`;
+      }
     });
-    const tot = PF.verticals.reduce((a, v) => ({ fte: a.fte + v.fte, rp: a.rp + v.revPlan, rf: a.rf + v.revFact, ep: a.ep + v.ebPlan, ef: a.ef + v.ebFact }), { fte: 0, rp: 0, rf: 0, ep: 0, ef: 0 });
-    h += `<tr><td><b>Компания</b></td><td class="num"><b>${tot.fte}</b></td><td class="num"><b>${fmt(tot.rp)} / ${fmt(tot.rf)}</b></td><td class="num"><b>${fmt(tot.ep)} / ${fmt(tot.ef)}</b></td><td></td></tr></tbody>`;
+    const tot = PF.verticals.reduce((a, v) => ({ rp: a.rp + v.revPlan, rf: a.rf + v.revFact, ep: a.ep + v.ebPlan, ef: a.ef + v.ebFact }), { rp: 0, rf: 0, ep: 0, ef: 0 });
+    h += `<div class="tree-row total"><span></span><span>Компания</span><span class="small muted" style="font-weight:400">= сумма 6 вертикалей: ${fmt(tot.rf)} из ${fmt(tot.rp)}</span><span style="text-align:right">${light(execLight(tot.rf / tot.rp), pct(tot.rf / tot.rp))}</span><span class="small" style="text-align:right">${fmt(tot.ef)} / ${fmt(tot.ep)}</span></div>`;
     $("#tree").innerHTML = h;
-    $$("#tree .vrow").forEach((tr) => tr.onclick = () => { const v = tr.dataset.v; open.has(v) ? open.delete(v) : open.add(v); draw(); });
-    $$("#tree .prow").forEach((tr) => tr.onclick = () => openProduct(tr.dataset.id));
+    requestAnimationFrame(() => setTimeout(() => $$("#tree .fill").forEach((f) => (f.style.width = f.dataset.w)), 40));
+    $$("#tree .vert").forEach((r) => { r.onclick = () => { const v = r.dataset.v; open.has(v) ? open.delete(v) : open.add(v); draw(); }; r.onkeydown = (e) => { if (e.key === "Enter") r.onclick(); }; });
+    $$("#tree .prod").forEach((r) => (r.onclick = () => openProduct(r.dataset.id)));
+    $$("#tree [data-tip]").forEach((el) => bindTip(el, el.dataset.tip));
   };
   draw();
+  const worst = [...PF.verticals].sort((a, b) => a.revFact / a.revPlan - b.revFact / b.revPlan)[0];
+  const reds = PS.filter((p) => p.s.productLight === "red");
+  $("#tree-insight").innerHTML = `<h3>Что видно</h3>
+    <p><b>Слабее всех — ${worst.name}:</b> ${pct(worst.revFact / worst.revPlan)} плана выручки${worst.red ? `, ${plural(worst.red, "красный продукт", "красных продукта", "красных продуктов")}` : ""}. Раскройте её — видно, какие продукты тянут вниз.</p>
+    <p><b>Красных продуктов ${reds.length} из 60.</b> По правилам они не получают новых ставок: команда разбирает причины, продукт становится кандидатом в доноры.</p>`;
 }
 
-/* ---------- risk matrix ---------- */
 function renderMatrix() {
   const rows = ["дорогая треть", "средняя треть", "дешёвая треть"], cols = ["низкая", "средняя", "высокая"];
-  const bounds = PS[0].s.bounds;
-  const rowNote = { "дорогая треть": `больше ${fmt(bounds[1])} млн`, "средняя треть": `${fmt(bounds[0])}–${fmt(bounds[1])} млн`, "дешёвая треть": `до ${fmt(bounds[0])} млн` };
+  const b = PS[0].s.bounds;
+  const note = { "дорогая треть": `больше ${fmt(b[1])} млн`, "средняя треть": `${fmt(b[0])}–${fmt(b[1])} млн`, "дешёвая треть": `до ${fmt(b[0])} млн` };
   let h = `<div></div>` + cols.map((c, i) => `<div class="mh"><b>${c}</b><span>${["4–6", "7–9", "10–12"][i]} баллов</span></div>`).join("");
   let n = 0;
   rows.forEach((r) => {
-    h += `<div class="mh row"><b>${r.replace(" треть", "")}</b><span>${rowNote[r]} в год</span></div>`;
+    h += `<div class="mh row"><b>${r.replace(" треть", "")}</b><span>${note[r]} в год</span></div>`;
     cols.forEach((c) => {
-      const top = !!R.matrixTop[`${r}|${c}`];
-      const items = PS.filter((p) => p.s.thirdLabel === r && p.s.probLabel === c);
-      h += `<div class="cell ${top ? "top" : ""}"><span class="who">${top ? "топ" : "вертикаль"} · ${items.length}</span>` +
-        items.map((p) => `<span class="dot ${p.s.productLight}" data-id="${p.id}" style="animation-delay:${(n++) * 18}ms" tabindex="0" aria-label="${p.name}"></span>`).join("") + `</div>`;
+      const top = !!R.matrixTop[`${r}|${c}`], items = PS.filter((p) => p.s.thirdLabel === r && p.s.probLabel === c);
+      h += `<div class="cell ${top ? "top" : ""}"><span class="who">${top ? "решает топ" : "вертикаль"} · ${items.length}</span>` +
+        items.map((p) => `<span class="dot ${p.s.productLight}" data-id="${p.id}" style="animation-delay:${(n++) * 15}ms" tabindex="0" role="button" aria-label="${p.name}"></span>`).join("") + `</div>`;
     });
   });
   $("#matrix").innerHTML = h;
   $$("#matrix .dot").forEach((d) => {
-    const p = PS.find((x) => x.id === d.dataset.id);
-    bindTip(d, `<b>${p.name}</b> · ${p.vertical}<br>стоимость ${fmt(p.cost)} млн/год → ${p.s.thirdLabel}<br>вероятность ${p.s.prob} (${p.s.answers.qPlan}+${p.s.answers.qPayback}+${p.s.answers.qEvidence}+${p.s.answers.qDeps}) → ${p.s.probLabel}<br>светофор: ${LIGHT[p.s.productLight]}`);
-    d.onclick = () => openProduct(p.id);
+    const p = PS.find((x) => x.id === d.dataset.id), a = p.s.answers;
+    bindTip(d, `<b>${p.name}</b> · ${p.vertical}<br>стоимость ${fmt(p.cost)} млн в год → ${p.s.thirdLabel}<br>вероятность: план ${a.qPlan} + окупаемость ${a.qPayback} + доказанность ${a.qEvidence} + зависимости ${a.qDeps} = ${p.s.prob} → ${p.s.probLabel}<br>выполнение плана: ${pct(p.s.execNow)}`);
+    d.onclick = () => openProduct(p.id); d.onkeydown = (e) => { if (e.key === "Enter") openProduct(p.id); };
   });
+  const by = (r) => PF.top.filter((p) => p.s.reasons.includes(r)).length;
+  const cost = PF.top.reduce((s, p) => s + p.cost, 0) / PS.reduce((s, p) => s + p.cost, 0);
+  $("#matrix-insight").innerHTML = `<h3>Что видно</h3>
+    <p><b>Топ решает по ${plural(PF.top.length, "продукту", "продуктам", "продуктам")} из 60</b> — это ${pct(cost)} затрат. Причины (у продукта может быть несколько):</p>
+    <p>• красная клетка матрицы — ${by("матрица рисков")}<br>• ставки из другой вертикали — ${by("ставки извне вертикали")}<br>• ≥5% роста компании — ${by("≥5% роста компании")}<br>• закон или регулятор — ${by("закон / регулятор")}</p>
+    <p class="muted">Матрица решает, <b>что</b> смотрит топ, а не <b>как</b> решить. Дорогой продукт с низкой вероятностью провала остаётся у вертикали.</p>
+    <p><a href="#" id="to-top-list">Открыть список для топа →</a></p>`;
+  $("#to-top-list").onclick = (e) => { e.preventDefault(); vfilter = "Топ"; renderChips(); renderTable(); show("vertical"); scrollTo({ top: 0, behavior: "smooth" }); };
 }
 
-/* ---------- staff ---------- */
 function renderStaff() {
-  const res = DATA.meta.reserve_new_now, don = PF.donorFte, cand = PF.candidateFte, req = PF.requests;
-  const max = Math.max(req, res + don + cand);
+  const res = DATA.meta.reserve_new_now, don = PF.donorFte, cand = PF.candidateFte, req = PF.requests, avail = res + don + cand, max = Math.max(req, avail);
   const w = (v) => (v / max * 100).toFixed(1) + "%";
   $("#staff").innerHTML = `
-    <div class="hbar"><div class="lab"><span>Запросы ставок</span><b>${req}</b></div><div class="track"><div class="seg" style="background:var(--accent)" data-w="${w(req)}" data-tip="Сумма запросов всех продуктов: ${req} ставок"></div></div></div>
-    <div class="hbar"><div class="lab"><span>Можно найти</span><b>${res + don + cand}</b></div><div class="track">
-      <div class="seg" style="background:var(--neutral-bar)" data-w="${w(res)}" data-tip="Свободный резерв сейчас: ${res}"></div>
-      <div class="seg" style="background:var(--crit)" data-w="${w(don)}" data-tip="Доноры (красные второе полугодие подряд): ~50% их ставок — ${don} (допущение)"></div>
-      <div class="seg" style="background:var(--warn)" data-w="${w(cand)}" data-tip="Кандидаты в доноры: ~20% их ставок — ${cand} (допущение, решает ревью)"></div></div></div>
-    <div class="legend"><span><i class="sw" style="background:var(--neutral-bar)"></i>резерв ${res}</span><span><i class="sw" style="background:var(--crit)"></i>доноры ${don}</span><span><i class="sw" style="background:var(--warn)"></i>кандидаты ${cand}</span></div>
-    <p class="formula">Ставка ушедшего сотрудника остаётся в команде; в резерв уходят ставки только у доноров. Сколько ставок отдаёт донор (50%) и кандидат (20%) — допущение прототипа.</p>`;
-  requestAnimationFrame(() => setTimeout(() => $$("#staff .seg").forEach((s) => s.style.width = s.dataset.w), 60));
+    <div class="hbar"><div class="lab"><span>Просят продукты</span><b>${req} ставок</b></div><div class="track"><div class="seg" style="background:var(--accent)" data-w="${w(req)}" data-tip="Сумма запросов: ${req}"></div></div></div>
+    <div class="hbar"><div class="lab"><span>Можно найти без сокращений</span><b>${avail} ставок</b></div><div class="track">
+      <div class="seg" style="background:var(--neutral-bar)" data-w="${w(res)}" data-tip="Свободный резерв: ${res}"></div>
+      <div class="seg" style="background:var(--crit)" data-w="${w(don)}" data-tip="Доноры — красные второе полугодие подряд: ~50% ставок = ${don}"></div>
+      <div class="seg" style="background:var(--warn)" data-w="${w(cand)}" data-tip="Кандидаты в доноры: ~20% ставок = ${cand}"></div></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--neutral-bar)"></i>резерв ${res}</span><span><i class="sw" style="background:var(--crit)"></i>доноры ${don}</span><span><i class="sw" style="background:var(--warn)"></i>кандидаты ${cand}</span></div>`;
+  requestAnimationFrame(() => setTimeout(() => $$("#staff .seg").forEach((s) => (s.style.width = s.dataset.w)), 60));
   $$("#staff [data-tip]").forEach((el) => bindTip(el, el.dataset.tip));
+  const donors = PS.filter((p) => p.s.donor === "донор"), give = PS.filter((p) => p.s.give && p.s.give.ok), asked = PS.filter((p) => p.request).length;
+  $("#staff-insight").innerHTML = `<h3>Что видно</h3>
+    <p><b>${req <= avail ? "Ставок хватает" : "Ставок не хватает"}:</b> просят ${req}, можно найти ${avail}.</p>
+    <p><b>Доноры:</b> ${donors.map((p) => p.name).join(", ") || "нет"}.</p>
+    <p><b>Правила пропускают ${give.length} из ${plural(asked, "запроса", "запросов", "запросов")}</b>; остальным отказ: красный продукт или команда, план ниже 80%, кандидат в доноры.</p>
+    <p class="muted">Сколько отдаёт донор (~50%) и кандидат (~20%) — допущение прототипа, решает ревью.</p>`;
 }
 
-/* ---------- top list ---------- */
-function renderTopList() {
-  const rows = PF.top.slice().sort((a, b) => b.cost - a.cost);
-  $("#toplist").innerHTML = `<thead><tr><th>Продукт</th><th>Почему у топа</th><th>Статус</th></tr></thead><tbody>` +
-    rows.map((p) => `<tr class="row" data-id="${p.id}"><td>${p.name}<br><span class="muted">${p.vertical}</span></td><td>${p.s.reasons.map((r) => `<span class="tag top">${r}</span>`).join(" ")}</td><td>${light(p.s.productLight)}</td></tr>`).join("") + `</tbody>`;
-  $$("#toplist .row").forEach((tr) => tr.onclick = () => openProduct(tr.dataset.id));
-}
-
-/* ---------- vertical screen ---------- */
 function renderChips() {
-  const vs = ["Все", ...PF.verticals.map((v) => v.name)];
-  $("#vchips").innerHTML = vs.map((v) => `<button aria-pressed="${v === vfilter}" data-v="${v}">${v}</button>`).join("");
-  $$("#vchips button").forEach((b) => b.onclick = () => { vfilter = b.dataset.v; renderChips(); renderTable(); });
+  const vs = ["Топ", "Все", ...PF.verticals.map((v) => v.name)];
+  $("#vchips").innerHTML = vs.map((v) => `<button aria-pressed="${v === vfilter}" data-v="${v}">${v === "Топ" ? "Решает топ" : v}</button>`).join("");
+  $$("#vchips button").forEach((b) => (b.onclick = () => { vfilter = b.dataset.v; renderChips(); renderTable(); }));
 }
-function donorTag(p) {
-  if (p.s.donor === "донор") return `<span class="tag donor" title="красный второе полугодие подряд">донор</span>`;
-  if (p.s.donor === "кандидат") return `<span class="tag cand" title="${p.s.donorReasons.join(", ")}">кандидат</span>`;
-  if (p.s.donor === "не донор") return `<span class="tag" title="не донор: закон, долгая ставка до контрольной точки или команда моложе года">защищён</span>`;
-  return "";
+function decisionText(p) {
+  if (p.s.donor === "донор") return `<span class="tag donor">донор</span>`;
+  if (p.request) return p.s.give.ok ? `<span class="tag give">дать +${p.request}${p.s.give.parts ? ", частями" : ""}</span>` : `<span class="tag risk" title="${p.s.give.why.join(", ")}">не давать +${p.request}</span>`;
+  if (p.s.donor === "кандидат") return `<span class="tag cand" title="${p.s.donorReasons.join(", ")}">кандидат в доноры</span>`;
+  return `<span class="muted small">держим курс</span>`;
 }
 function renderTable() {
-  const rows = PS.filter((p) => vfilter === "Все" || p.vertical === vfilter);
-  $("#ptable").innerHTML = `<thead><tr><th>Продукт</th><th class="num">Ставки</th><th>Продукт</th><th>Команда</th><th>Метки</th><th class="num" title="отдача одной новой ставки, §2.3">Отдача</th></tr></thead><tbody>` +
-    rows.map((p) => `<tr class="row ${selected && p.id === selected.id ? "sel" : ""}" data-id="${p.id}">
-      <td>${p.name}<br><span class="muted">${vfilter === "Все" ? p.vertical + " · " : ""}${p.type} · ${p.horizon}</span></td>
-      <td class="num">${p.fte}${p.request ? `<br><span class="muted">+${p.request}</span>` : ""}</td>
-      <td>${light(p.s.productLight)}<br><span class="muted">${pct(p.s.execNow)} плана</span></td>
+  const rows = PS.filter((p) => vfilter === "Все" || (vfilter === "Топ" ? p.s.toTop : p.vertical === vfilter));
+  $("#vtitle").textContent = vfilter === "Топ" ? "Решает топ-менеджмент" : vfilter === "Все" ? "Все продукты" : vfilter;
+  const red = rows.filter((p) => p.s.productLight === "red").length, req = rows.reduce((s, p) => s + p.request, 0);
+  $("#vsum").innerHTML = `<span><b>${rows.length}</b> продуктов</span><span><b>${rows.reduce((s, p) => s + p.fte, 0)}</b> ставок</span><span>красных: <b>${red}</b></span><span>просят: <b>+${req}</b></span>`;
+  $("#ptable").innerHTML = `<thead><tr><th>Продукт</th><th class="r">Ставки</th><th>Результат</th><th>Команда</th><th>Решение</th></tr></thead><tbody>` +
+    rows.map((p) => `<tr class="row ${p.id === selected.id ? "sel" : ""}" data-id="${p.id}">
+      <td><b style="font-weight:600">${p.name}</b> ${p.s.toTop ? `<span class="tag top" title="${p.s.reasons.join(", ")}">топ</span>` : ""}<br><span class="muted small">${vfilter === p.vertical ? "" : p.vertical + " · "}${p.type} · ${p.horizon}${p.s.atRisk ? " · <span style='color:var(--crit)'>под угрозой</span>" : ""}</span></td>
+      <td class="r">${p.fte}</td>
+      <td>${light(p.s.productLight, pct(p.s.execNow))}</td>
       <td>${light(p.s.teamLight)}</td>
-      <td><div style="display:flex;flex-wrap:wrap;gap:4px">${p.s.toTop ? `<span class="tag top" title="${p.s.reasons.join(", ")}">топ</span>` : ""}${donorTag(p)}${p.s.atRisk ? `<span class="tag cand" title="ожидание к концу полугодия ниже 70% плана">под угрозой</span>` : ""}</div></td>
-      <td class="num">${p.s.yieldNew == null ? "—" : fmt(p.s.yieldNew, 1)}${p.s.yieldNew == null ? "" : `<br><span class="muted">${unit(p)}</span>`}</td></tr>`).join("") + `</tbody>`;
-  $$("#ptable .row").forEach((tr) => tr.onclick = () => { selected = PS.find((p) => p.id === tr.dataset.id); renderTable(); renderCard(); });
+      <td>${decisionText(p)}</td></tr>`).join("") + `</tbody>`;
+  $$("#ptable .row").forEach((tr) => (tr.onclick = () => { selected = PS.find((p) => p.id === tr.dataset.id); renderTable(); renderCard(); }));
 }
-
 function renderCard() {
-  const p = selected, s = p.s, a = s.answers;
-  const ansRow = (q, val, pts, src) => `<div class="k">${q}: <b>${val}</b> <span class="muted">(${src})</span></div><div class="v">${pts}</div>`;
-  const giveHtml = !p.request ? `<div class="verdict">Ставки не просит — проходит светофоры и матрицу, может стать донором</div>`
-    : s.give.ok ? `<div class="verdict good">Даём ${s.give.parts ? "частями (больше 20% команды)" : "целиком"} · место в очереди своего типа: ${s.queue}</div>`
-    : `<div class="verdict bad">Ставки не даём: ${s.give.why.join(", ")}</div>`;
-  const money = p.type === "деньги";
+  const p = selected, s = p.s, a = s.answers, u = p.unit;
+  const ans = (q, val, pts, src) => `<div class="k">${q}: <b>${val}</b> <span class="small">· ${src}</span></div><div class="v">${pts}</div>`;
+  const give = !p.request ? `<div class="verdict">Ставки не просит. Проходит светофоры и матрицу и может стать донором.</div>`
+    : s.give.ok ? `<div class="verdict good">Даём +${p.request}${s.give.parts ? " частями — больше 20% команды" : ""} · ${s.queue}-й в очереди по отдаче среди «${p.type}»</div>`
+    : `<div class="verdict bad">Не даём +${p.request}: ${s.give.why.join(", ")}</div>`;
   $("#pcard").innerHTML = `
-    <h2>${p.name}</h2>
-    <p class="q">${p.vertical} · тип обещания: ${p.type} · горизонт: ${p.horizon} · ${p.fte} ставок${p.request ? ` · просит +${p.request}${p.request_outside ? " (из другой вертикали)" : ""}` : ""}</p>
+    <div class="sec-h"><h2>${p.name}</h2></div>
+    <p class="how">${p.vertical} · обещание: ${p.type} · горизонт: ${p.horizon} · ${p.fte} ставок${p.request ? ` · просит +${p.request}${p.request_outside ? " из другой вертикали" : ""}` : ""}</p>
     <div class="steps">
-      <div class="step" style="animation-delay:0ms"><h3><span class="n">1</span>Кто решает <button class="ref" data-ref="1.3">§1.3</button></h3>
+      <div class="step" style="animation-delay:0ms"><h3><span class="num">1</span>Кто решает <a class="ref" data-ref="1.3">§1.3</a></h3>
         <div class="kv">
-          <div class="k">Стоимость: ${p.fte} ставок × ${fmt(COST, 1)} + прочие ${fmt(p.other_cost)} млн</div><div class="v">${fmt(p.cost)} млн/год → ${s.thirdLabel}</div>
-          ${ansRow("План полугодия", pct(s.execNow), a.qPlan, "план и факт")}
-          ${ansRow("Окупится", s.answers.qPayback === 1 ? "до года" : s.answers.qPayback === 2 ? "за 1–2 года" : "дольше 2 лет", a.qPayback, "прогноз EBITDA")}
-          ${ansRow("Доказательство", p.evidence, a.qEvidence, "поле команды")}
-          ${ansRow("Неподтв. зависимостей", p.deps_unconfirmed, a.qDeps, "трекер")}
+          <div class="k">Стоимость: ${p.fte} ставок × ${fmt(COST, 1)} млн + прочие ${fmt(p.other_cost)} млн</div><div class="v">${fmt(p.cost)} млн → ${s.thirdLabel}</div>
+          ${ans("План полугодия выполнен", pct(s.execNow), a.qPlan, "план и факт")}
+          ${ans("Окупится", a.qPayback === 1 ? "до года" : a.qPayback === 2 ? "за 1–2 года" : "дольше 2 лет", a.qPayback, "прогноз EBITDA")}
+          ${ans("Эффект доказан", p.evidence, a.qEvidence, "поле команды")}
+          ${ans("Неподтверждённых зависимостей", p.deps_unconfirmed, a.qDeps, "трекер")}
           <div class="k"><b>Вероятность провала</b></div><div class="v"><b>${s.prob} → ${s.probLabel}</b></div>
         </div>
-        <div class="verdict ${s.toTop ? "bad" : ""}">${s.thirdLabel} × ${s.probLabel} → ${s.matrixTop ? "топ" : "вертикаль"}${s.toTop ? ` · к топу: ${s.reasons.join(", ")}` : " · решает вертикаль"}</div>
-      </div>
-      <div class="step" style="animation-delay:120ms"><h3><span class="n">2</span>Два светофора <button class="ref" data-ref="2.1">§2.1</button></h3>
+        <div class="verdict ${s.toTop ? "bad" : ""}">${s.toTop ? `Решает топ: ${s.reasons.join(", ")}` : "Решает руководитель вертикали"}</div></div>
+      <div class="step" style="animation-delay:120ms"><h3><span class="num">2</span>Два светофора <a class="ref" data-ref="2.1">§2.1</a></h3>
         <div class="kv">
-          <div class="k">Продукт: факт ${fmt(p.fact_h)} из ${fmt(p.plan_h)} ${unit(p)}${p.guard_breach ? " · защитная метрика ниже порога" : ""}</div><div class="v">${pct(s.execNow)} · ${light(s.productLight)}</div>
+          <div class="k">Результат: факт ${fmt(p.fact_h)} из ${fmt(p.plan_h)} ${u}${p.guard_breach ? " · защитная метрика ниже порога" : ""}</div><div class="v">${light(s.productLight, pct(s.execNow))}</div>
           <div class="k">Ожидание к концу текущего полугодия</div><div class="v">${pct(p.expected_pct)}${s.atRisk ? " · под угрозой" : ""}</div>
-          <div class="k">Команда: исправления ${pct(p.fix_share)} трудозатрат; A/B доведено ${p.ab_done}, успешных ${p.ab_win}</div><div class="v">${light(s.teamLight)}</div>
+          <div class="k">Команда: на исправления ${pct(p.fix_share)} времени; A/B доведено ${p.ab_done}, успешных ${p.ab_win}</div><div class="v">${light(s.teamLight)}</div>
         </div>
-        <div class="verdict">${s.action} <button class="ref" data-ref="2.2">§2.2</button></div>
-      </div>
-      <div class="step" style="animation-delay:240ms"><h3><span class="n">3</span>Отдача новых ставок <button class="ref" data-ref="2.3">§2.3</button></h3>
+        <div class="verdict">→ ${s.action} <a class="ref" data-ref="2.2">§2.2</a></div></div>
+      <div class="step" style="animation-delay:240ms"><h3><span class="num">3</span>Отдача новых ставок <a class="ref" data-ref="2.3">§2.3</a></h3>
         ${p.request ? `<div class="kv">
-          <div class="k">Прогноз команды на год 1</div><div class="v">${fmt(p.f1)} ${unit(p)}</div>
-          <div class="k">× точность прошлых прогнозов ${pct(p.accuracy)}</div><div class="v">${fmt(s.corrected)} ${unit(p)}</div>
-          <div class="k">− что продукт даёт сейчас (факт × 2)</div><div class="v">${fmt(s.runRate)} ${unit(p)}</div>
-          <div class="k">= прирост ÷ ${p.request} новых ставок</div><div class="v"><b>${fmt(s.yieldNew, 1)} ${unit(p)} на ставку</b></div>
-          <div class="k">Для сравнения: сейчас на одну ставку</div><div class="v">${fmt(s.perFte, 1)} ${unit(p)}</div>
-        </div>` : `<div class="muted">Запроса нет. Сейчас на одну ставку: ${fmt(s.perFte, 1)} ${unit(p)}${s.weakest ? " — нижние 20% в своём типе" : ""}.</div>`}
-      </div>
-      <div class="step" style="animation-delay:360ms"><h3><span class="n">4</span>Решение <button class="ref" data-ref="2.4">§2.3–2.4</button></h3>
-        ${giveHtml}
-        <div style="margin-top:6px">Доноры: ${s.donor === "донор" ? `<span class="tag donor">донор</span> красный второе полугодие подряд` : s.donor === "кандидат" ? `<span class="tag cand">кандидат</span> ${s.donorReasons.join(", ")}` : s.protected ? "защищён — закон, долгая ставка или молодая команда" : "нет"}</div>
-        ${p.deps_confirmed ? `<div class="formula">Подтверждённых зависимостей: ${p.deps_confirmed} — на продукт завязаны другие команды.</div>` : ""}
-      </div>
+          <div class="k">Прогноз команды на год</div><div class="v">${fmt(p.f1)} ${u}</div>
+          <div class="k">× точность прошлых прогнозов ${pct(p.accuracy)}</div><div class="v">= ${fmt(s.corrected)} ${u}</div>
+          <div class="k">− продукт даёт сейчас (факт полугодия × 2)</div><div class="v">${fmt(s.runRate)} ${u}</div>
+          <div class="k">÷ ${p.request} новых ставок</div><div class="v"><b>${fmt(s.yieldNew, 1)} ${u} на ставку</b></div>
+          <div class="k">Для сравнения: сейчас одна ставка даёт</div><div class="v">${fmt(s.perFte, 1)} ${u}</div></div>`
+        : `<div class="small muted">Запроса нет. Сейчас одна ставка даёт ${fmt(s.perFte, 1)} ${u}${s.weakest ? " — это нижние 20% в своём типе" : ""}.</div>`}</div>
+      <div class="step" style="animation-delay:360ms"><h3><span class="num">4</span>Решение <a class="ref" data-ref="2.4">§2.4</a></h3>
+        ${give}
+        <div class="small" style="margin-top:6px">Доноры: ${s.donor === "донор" ? `<span class="tag donor">донор</span> красный второе полугодие подряд` : s.donor === "кандидат" ? `<span class="tag cand">кандидат</span> ${s.donorReasons.join(", ")}` : s.protected ? "защищён — закон, долгая ставка или команда моложе года" : "нет"}</div></div>
     </div>
     ${p.assumption ? `<div class="assume">${p.assumption}</div>` : ""}`;
+  wireRefs($("#pcard"));
 }
 
-/* ---------- scenario ---------- */
 function renderScenario() {
-  const from = PS.filter((p) => !p.s.protected).sort((a, b) => (b.s.donor ? 1 : 0) - (a.s.donor ? 1 : 0) || a.name.localeCompare(b.name));
-  const to = PS.filter((p) => p.type === "деньги").sort((a, b) => b.request - a.request || a.name.localeCompare(b.name));
+  const from = PS.filter((p) => !p.s.protected).sort((a, b) => (b.s.donor === "донор") - (a.s.donor === "донор") || a.name.localeCompare(b.name));
+  const to = PS.filter((p) => p.type === "деньги").sort((a, b) => !!(b.s.give && b.s.give.ok) - !!(a.s.give && a.s.give.ok) || a.name.localeCompare(b.name));
   $("#s-from").innerHTML = from.map((p) => `<option value="${p.id}">${p.name}${p.s.donor ? " — " + p.s.donor : ""}</option>`).join("");
-  $("#s-to").innerHTML = to.map((p) => `<option value="${p.id}">${p.name}${p.request ? ` (просит +${p.request})` : ""}</option>`).join("");
-  const def = PS.find((p) => p.s.donor === "донор") || from[0];
-  $("#s-from").value = def.id;
-  const defTo = PS.filter((p) => p.s.queue === 1 && p.type === "деньги")[0] || to[0];
-  $("#s-to").value = defTo.id;
-  ["#s-from", "#s-to", "#s-n"].forEach((id) => $(id).oninput = calcScenario);
+  $("#s-to").innerHTML = to.map((p) => `<option value="${p.id}">${p.name}${p.request ? ` — просит +${p.request}` : ""}</option>`).join("");
+  $("#s-from").value = (PS.find((p) => p.s.donor === "донор" && p.type === "деньги") || from[0]).id;
+  $("#s-to").value = (PS.find((p) => p.type === "деньги" && p.s.queue === 1) || to[0]).id;
+  ["#s-from", "#s-to", "#s-n"].forEach((id) => ($(id).oninput = calcScenario));
   calcScenario();
 }
 function calcScenario() {
   const f = PS.find((p) => p.id === $("#s-from").value), t = PS.find((p) => p.id === $("#s-to").value), n = +$("#s-n").value;
   $("#s-nv").textContent = n;
+  if (f.id === t.id) { $("#s-out").innerHTML = `<div class="o" style="grid-column:1/-1">Выберите разные продукты</div>`; $("#s-formula").textContent = ""; return; }
   const lose = f.type === "деньги" ? n * f.s.perFte : 0;
-  const perNew = t.request ? t.s.yieldNew : t.s.perFte * t.accuracy;
-  const gain = n * Math.max(0, perNew);
-  const net = gain - lose;
-  const fOk = n / f.fte <= R.maxChange, tOk = n / t.fte <= R.maxChange;
-  const same = f.id === t.id;
-  $("#s-out").innerHTML = same ? `<div class="tile" style="grid-column:1/-1">Выберите разные продукты</div>` : `
-    <div class="tile"><div class="label">${f.name}</div><div class="value">${f.fte} → ${f.fte - n}</div><div class="note">${fOk ? "в пределах ±20%" : "<b style='color:var(--crit)'>больше 20% команды</b>"}</div></div>
-    <div class="tile"><div class="label">${t.name}</div><div class="value">${t.fte} → ${t.fte + n}</div><div class="note">${tOk ? "в пределах ±20%" : "<b style='color:var(--crit)'>больше 20% — частями</b>"}</div></div>
-    <div class="tile"><div class="label">Выручка в год</div><div class="value" style="color:${net >= 0 ? "var(--good-text)" : "var(--crit)"}">${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))} млн</div><div class="note">разрыв LTM, год 1: ${fmt(PF.ltm[0].gap_bn - net / 1000, 2)} млрд</div></div>`;
-  $("#s-formula").innerHTML = same ? "" : `Отдаём: ${n} × ${fmt(perNew, 1)} млн (${t.request ? "отдача новой ставки" : "продуктивность × точность"}) = +${fmt(gain)} млн. Забираем: ${f.type === "деньги" ? `${n} × ${fmt(f.s.perFte, 1)} млн (что даёт ставка сейчас) = −${fmt(lose)} млн` : `${f.type} — в рублях не считаем, смотрим метрику`}. Упрощение прототипа: эффект линейный.`;
+  const perNew = t.request ? Math.max(0, t.s.yieldNew) : t.s.perFte * t.accuracy;
+  const gain = n * perNew, net = gain - lose;
+  const ok = (p) => n / p.fte <= R.maxChange;
+  $("#s-out").innerHTML = `
+    <div class="o"><div class="small muted">${f.name}</div><div class="value">${f.fte} → ${f.fte - n}</div><div class="small">${ok(f) ? "✓ в пределах 20%" : "<b style='color:var(--crit)'>! больше 20% команды</b>"}</div></div>
+    <div class="o"><div class="small muted">${t.name}</div><div class="value">${t.fte} → ${t.fte + n}</div><div class="small">${ok(t) ? "✓ в пределах 20%" : "<b style='color:var(--crit)'>! больше 20% — частями</b>"}</div></div>
+    <div class="o"><div class="small muted">Выручка компании в год</div><div class="value" style="color:${net >= 0 ? "var(--good-text)" : "var(--crit)"}">${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))} млн</div><div class="small">разрыв LTM, год 3: ${fmt(Math.max(0, PF.ltm[2].gap_bn - net / 1000), 1)} млрд</div></div>`;
+  $("#s-formula").innerHTML = `Получатель: ${n} × ${fmt(perNew, 1)} млн (${t.request ? "отдача новой ставки" : "сколько даёт ставка × точность"}) = +${fmt(gain)} млн. Донор: ${f.type === "деньги" ? `${n} × ${fmt(f.s.perFte, 1)} млн (сколько даёт ставка сейчас) = −${fmt(lose)} млн` : `${f.type} — в рублях не считаем`}. Упрощение прототипа: эффект линейный.`;
 }
 
-/* ---------- rules drawer ---------- */
-function renderRules() {
-  const top = PF.top.length, cost = PF.top.reduce((s, p) => s + p.cost, 0) / PS.reduce((s, p) => s + p.cost, 0);
-  const b = PS[0].s.bounds;
-  $("#rules-body").innerHTML = `
-  <div class="calib"><b>Калибровка на этих данных:</b> у топа ${top} продуктов и ${pct(cost)} затрат при цели 12–15 продуктов и ~половине затрат. Пороги подбирает PMO (роль «Методология и данные») на первом цикле — это нормальный шаг, а не ошибка модели.</div>
-  <h3 id="r-1.1"><span class="ref">§1.1</span>Дерево P&L и типы обещаний</h3>
-  <p>Продукт → вертикаль → компания: одни цифры на всех уровнях. Продукт коммитится в <b>деньги, сделки или внутреннюю метрику</b>; сравниваем только внутри типа, доли ставок по типам задаёт топ раз в год.</p>
-  <h3 id="r-1.2"><span class="ref">§1.2</span>Кто решает</h3>
-  <p>К топу — если <b>любое</b>: красная клетка матрицы; ставки из другой вертикали или резерва компании; ≥5% годового роста компании (здесь рост ${fmt(DATA.meta.company_growth_y1_bn, 1)} млрд → от ${fmt(DATA.meta.company_growth_y1_bn * 50)} млн); закон или регулятор. Остальное — руководитель вертикали.</p>
-  <h3 id="r-1.3"><span class="ref">§1.3</span>Матрица рисков — три шага</h3>
-  <p><b>1. Стоимость</b> = ставки × ${fmt(COST, 1)} млн + прочие расходы. Трети по портфелю: дешёвая до ${fmt(b[0])} млн, средняя до ${fmt(b[1])} млн, дорогая — больше.</p>
-  <p><b>2. Вероятность провала</b> — сумма четырёх ответов по 1–3 балла:</p>
-  <table><thead><tr><th>Вопрос</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>
-  <tr><td>План полугодия</td><td>90%+</td><td>70–90%</td><td>&lt;70%</td></tr>
-  <tr><td>Окупится</td><td>до года</td><td>1–2 года</td><td>дольше</td></tr>
-  <tr><td>Доказан эффект</td><td>A/B</td><td>данные</td><td>оценка</td></tr>
-  <tr><td>Неподтв. зависимости</td><td>0–1</td><td>2</td><td>3+</td></tr></tbody></table>
-  <p>4–6 — низкая, 7–9 — средняя, 10–12 — высокая.</p>
-  <p><b>3. Клетка:</b> к топу — средняя треть × высокая; дорогая × средняя или высокая. Ошибку в дешёвом продукте вертикаль исправит сама.</p>
-  <h3 id="r-2.1"><span class="ref">§2.1</span>Два светофора</h3>
-  <p><b>Продукт</b> (результат): зелёный ≥90% плана, жёлтый 70–90%, красный &lt;70% или защитная метрика ниже порога. Ожидание к концу полугодия &lt;70% → «под угрозой».<br><b>Команда</b> (поможет ли усиление): зелёный — исправления &lt;30% трудозатрат и есть успешные A/B; красный — &gt;50% или ни одного доведённого теста; иначе жёлтый.</p>
-  <h3 id="r-2.2"><span class="ref">§2.2</span>Решение по двум светофорам</h3>
-  <table><tbody>
-  <tr><td>${light("green")} + ${light("green")}</td><td>главный кандидат на ставки</td></tr>
-  <tr><td>${light("green")} + ${light("red")}</td><td>сначала техдолг</td></tr>
-  <tr><td>${light("red")} + не красная</td><td>разбор причин, разработчики временно на другие продукты; кандидат в доноры</td></tr>
-  <tr><td>${light("red")} + ${light("red")}</td><td>процессы и техдолг; кандидат в доноры</td></tr></tbody></table>
-  <h3 id="r-2.3"><span class="ref">§2.3</span>Отдача новых ставок</h3>
-  <p>(прогноз × точность прошлых прогнозов − что продукт даёт сейчас) ÷ новые ставки. Даём, если план ≥80%, команда не красная, продукт не кандидат в доноры; больше 20% команды — частями. Очередь — по отдаче внутри типа.</p>
-  <h3 id="r-2.4"><span class="ref">§2.4</span>Доноры и резервы</h3>
-  <p><b>Кандидат</b> — автоматически: красный продукт, нижние 20% по отдаче на ставку в типе; по предложению — зрелые, завершённые, дубли. <b>Донор</b> — красный второе полугодие подряд или подтверждённый кандидат. <b>Защищены</b>: закон, долгие ставки до контрольной точки, команды моложе года. Резерв на новое 4–8%, резерв долгих ставок до 10%.</p>
-  <h3 id="r-2.5"><span class="ref">§2.5</span>LTM</h3>
-  <p>По каждому году: цель → что бизнес даст сам → что добавят продукты с поправкой → разрыв. Разрыв на 2–3 года закрывают только долгие ставки.</p>`;
-}
-function openRules(ref) {
-  $("#rules").classList.add("open");
-  if (ref) { const el = document.getElementById("r-" + ref.split("–")[0]); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
-}
-$("#btn-rules").onclick = () => openRules();
-$("#rules-close").onclick = () => $("#rules").classList.remove("open");
-document.addEventListener("click", (e) => { const r = e.target.closest(".ref[data-ref]"); if (r) { e.stopPropagation(); openRules(r.dataset.ref); } }, true);
-
-/* ---------- tabs ---------- */
 function show(screen) {
-  $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.screen === screen));
+  $$(".seg-ctl button").forEach((b) => b.setAttribute("aria-selected", b.dataset.screen === screen));
   $$(".screen").forEach((s) => s.classList.toggle("active", s.id === screen));
-  if (screen === "company") { renderLTM(); renderMatrix(); renderStaff(); }
+  if (screen === "company") { renderLTM(); renderMatrix(); renderStaff(); $$("#tree .fill").forEach((f) => (f.style.width = 0)); setTimeout(() => $$("#tree .fill").forEach((f) => (f.style.width = f.dataset.w)), 60); }
   if (screen === "vertical") renderCard();
+  wireRefs();
 }
-$$(".tabs button").forEach((b) => b.onclick = () => show(b.dataset.screen));
-function openProduct(id) { selected = PS.find((p) => p.id === id); vfilter = selected.vertical; renderChips(); renderTable(); show("vertical"); const row = $(`#ptable tr[data-id="${id}"]`); if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+$$(".seg-ctl button").forEach((b) => (b.onclick = () => show(b.dataset.screen)));
+$$(".flow button").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: "smooth", block: "start" })));
+function openProduct(id) { selected = PS.find((p) => p.id === id); vfilter = selected.vertical; renderChips(); renderTable(); show("vertical"); scrollTo({ top: 0, behavior: "smooth" }); }
 
-/* ---------- tour ---------- */
 const TOUR = [
-  { screen: "company", sel: null, t: "Как устроен прототип", x: "Модель отвечает на три вопроса: <b>кто решает</b> по продукту, <b>кому дать ставки</b> и <b>у кого их взять</b>. Пройдём встречу ревью по шагам — 11 подсказок, около 2 минут. Значки <span class='ref'>§</span> открывают правило из документа." },
-  { screen: "company", sel: "[data-tour=kpi]", t: "Главное за 5 секунд", x: "Разрыв с долгосрочным планом, сколько продуктов решает топ, хватает ли ставок на запросы и доля долгих ставок." },
-  { screen: "company", sel: "[data-tour=ltm]", t: "Шаг 1 встречи: сколько нужно найти", x: "Столбик — прирост выручки за год: серое даёт бизнес сам, синее — продукты <b>с поправкой на точность</b> их прошлых прогнозов. Пунктир — что продукты обещали без поправки. Заштрихованное — разрыв: его закрывают только новые и долгие проекты. <span class='ref'>§2.5</span>" },
-  { screen: "company", sel: "[data-tour=tree]", t: "Дерево P&L", x: "Одни цифры на всех уровнях: компания складывается из вертикалей, вертикали — из продуктов. Нажмите на вертикаль, чтобы провалиться к продуктам. <span class='ref'>§1.1</span>" },
-  { screen: "company", sel: "[data-tour=matrix]", t: "Кто решает — матрица рисков", x: "Строка — сколько стоит продукт (трети портфеля), столбец — вероятность провала: сумма 4 ответов (план, окупаемость, доказанность, зависимости). Красные клетки — к топ-менеджменту. Наведите на точку — увидите расчёт. <span class='ref'>§1.3</span>" },
-  { screen: "company", sel: "[data-tour=toplist]", t: "Список для топа", x: "Матрица — не единственная причина: ещё ставки из другой вертикали, ≥5% роста компании и закон. У каждого продукта видно, почему он здесь. <span class='ref'>§1.2</span>" },
-  { screen: "company", sel: "[data-tour=staff]", t: "Шаг 2: откуда взять ставки", x: "Запросы против того, что можно найти без сокращений: свободный резерв, ставки доноров (красные второе полугодие подряд) и кандидатов в доноры. <span class='ref'>§2.4</span>" },
-  { screen: "vertical", sel: "[data-tour=table]", t: "Шаг 3: продукты и два светофора", x: "<b>Продукт</b> — какой результат (выполнение плана). <b>Команда</b> — поможет ли усиление: сколько времени уходит на исправления и сколько A/B-тестов доведено. Метки доноров ставятся автоматически. <span class='ref'>§2.1</span>" },
-  { screen: "vertical", sel: "[data-tour=card]", t: "Карточка: решение по шагам", x: "На примере из условия — «Помощник продавца»: 1) кто решает, 2) светофоры, 3) отдача новых ставок, 4) решение. Каждая цифра с источником; чего нет в условии — помечено как допущение." },
-  { screen: "vertical", sel: "[data-tour=scenario]", t: "Шаг 4: что если передвинуть ставки", x: "Выберите, у кого забрать и кому отдать, — видно, как изменится выручка, разрыв с LTM и не нарушено ли правило ±20% команды. <span class='ref'>§2.3</span>" },
-  { screen: "vertical", sel: "[data-tour=rules-btn]", t: "Все правила — в одной панели", x: "«Как считается» — пороги и формулы коротко, плюс калибровка: сколько продуктов уходит к топу на этих данных. Обучение можно пройти снова кнопкой «▶ Обучение»." },
+  { screen: "company", sel: null, t: "Зачем этот дашборд", x: "Он отвечает на три вопроса портфельного ревью: <b>кто решает</b> по продукту, <b>кому дать ставки</b> и <b>у кого их взять</b>. Пройдём встречу по шагам — 10 подсказок, около двух минут. Значок <span class='ref'>§</span> есть у каждого блока: наведите — краткое правило, нажмите — откроется раздел документа." },
+  { screen: "company", sel: "#kpi", t: "Главное за 5 секунд", x: "Четыре цифры с оценкой: ✓ — в норме, ! — нужно внимание. Здесь видно одну проблему — через 3 года не хватает роста выручки." },
+  { screen: "company", sel: "#s-ltm", t: "Шаг 1. Сколько роста не хватает", x: "Каждый столбик — год. Серое бизнес даст сам, синее добавят продукты с поправкой на точность прошлых обещаний, заштриховано — разрыв. Справа — вывод: в третий год закрыть разрыв могут только долгие ставки." },
+  { screen: "company", sel: "#s-tree", t: "Шаг 2. Где проблемы", x: "Дерево P&L: компания = сумма вертикалей, вертикаль = сумма продуктов. Полоса — факт выручки, черта — план, цвет — процент выполнения. Нажмите на вертикаль — раскроются продукты." },
+  { screen: "company", sel: "#s-matrix", t: "Шаг 3. Кто решает", x: "Строка — стоимость продукта, столбец — вероятность провала (сумма 4 ответов). Продукты в красных клетках решает топ-менеджмент. Наведите на точку — увидите, из чего сложились баллы." },
+  { screen: "company", sel: "#s-staff", t: "Шаг 4. Откуда взять ставки", x: "Запросы против того, что можно найти без сокращений: резерв, доноры и кандидаты в доноры. Справа — кто донор и сколько запросов пройдёт по правилам." },
+  { screen: "vertical", sel: "#c-table", t: "Продукты вертикали", x: "У каждого продукта два светофора: <b>результат</b> (выполнил ли план) и <b>команда</b> (поможет ли ей усиление). Колонка «Решение» — что делаем по правилам: дать, не давать, донор." },
+  { screen: "vertical", sel: "#c-card", t: "Расчёт по шагам", x: "Пример из условия задачи — «Помощник продавца»: кто решает, светофоры, отдача новых ставок, решение. У каждой цифры указан источник, а то, чего нет в условии, помечено как допущение." },
+  { screen: "vertical", sel: "#c-scen", t: "Что если передвинуть ставки", x: "Выберите, у кого забрать и кому отдать: видно, как изменится выручка и не нарушено ли правило «не больше 20% команды за полгода»." },
+  { screen: "vertical", sel: "#vchips", t: "Готово", x: "Фильтр «Решает топ» — список для топ-менеджмента. Вернуться к подсказкам можно кнопкой «▶ Как пользоваться» вверху." },
 ];
 let ti = -1;
 function place() {
-  const st = TOUR[ti], hole = $("#tour-hole"), pop = $("#tour-pop");
+  const st = TOUR[ti], hole = $("#tour-hole");
   $("#t-cnt").textContent = `${ti + 1} из ${TOUR.length}`;
   $("#t-title").textContent = st.t; $("#t-text").innerHTML = st.x;
   $("#t-prog").style.width = ((ti + 1) / TOUR.length * 100) + "%";
-  $("#t-back").disabled = ti === 0; $("#t-next").textContent = ti === TOUR.length - 1 ? "Готово ✓" : "Дальше →";
-  if (!st.sel) {
-    hole.style.cssText = `top:${innerHeight / 2}px;left:${innerWidth / 2}px;width:0;height:0`;
-    pop.style.top = (innerHeight / 2 - 110) + "px"; pop.style.left = (innerWidth / 2 - 190) + "px"; return;
-  }
+  $("#t-back").disabled = ti === 0; $("#t-next").textContent = ti === TOUR.length - 1 ? "Начать работу ✓" : "Дальше →";
+  if (!st.sel) { hole.style.cssText = "top:50%;left:50%;width:0;height:0"; return; }
   const el = $(st.sel);
-  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - 16, behavior: "smooth" });
   setTimeout(() => {
-    const r = el.getBoundingClientRect(), pad = 6;
-    hole.style.cssText = `top:${r.top - pad}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
-    const pw = Math.min(380, innerWidth - 24), ph = pop.offsetHeight || 200;
-    let top = r.bottom + 14, left = Math.min(Math.max(12, r.left), innerWidth - pw - 12);
-    if (top + ph > innerHeight - 8) top = r.top - ph - 14;
-    if (top < 8) { top = Math.max(8, Math.min(innerHeight - ph - 8, r.top + 12)); left = r.right + 14 + pw < innerWidth ? r.right + 14 : Math.max(12, r.left - pw - 14); }
-    pop.style.top = top + "px"; pop.style.left = left + "px";
-  }, 380);
+    const r = el.getBoundingClientRect(), pad = 6, dockTop = $("#tour-dock").getBoundingClientRect().top;
+    const h = Math.max(40, Math.min(r.height + pad * 2, dockTop - 10 - (r.top - pad)));
+    hole.style.cssText = `top:${r.top - pad}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${h}px`;
+  }, 500);
 }
 function go(i) {
-  if (i < 0) return;
-  if (i >= TOUR.length) return endTour();
-  ti = i;
-  const st = TOUR[i];
+  if (i < 0) return; if (i >= TOUR.length) return endTour();
+  ti = i; const st = TOUR[i];
   if (!$("#" + st.screen).classList.contains("active")) show(st.screen);
-  if (st.screen === "vertical" && st.sel === "[data-tour=card]") { selected = PS.find((p) => p.name === "Помощник продавца"); renderTable(); renderCard(); }
-  $("#tour-hole").classList.remove("hidden"); $("#tour-pop").classList.remove("hidden");
+  if (st.screen === "vertical" && (st.sel === "#c-table" || st.sel === "#c-card")) { selected = PS.find((p) => p.name === "Помощник продавца"); vfilter = selected.vertical; renderChips(); renderTable(); renderCard(); }
+  $("#tour-hole").classList.remove("hidden"); $("#tour-dock").classList.remove("hidden");
   place();
 }
-function endTour() { ti = -1; $("#tour-hole").classList.add("hidden"); $("#tour-pop").classList.add("hidden"); try { localStorage.setItem("pmo-tour-done", "1"); } catch (e) {} }
+function endTour() { ti = -1; $("#tour-hole").classList.add("hidden"); $("#tour-dock").classList.add("hidden"); try { localStorage.setItem("pmo-tour-v2", "1"); } catch (e) {} }
 $("#btn-tour").onclick = () => go(0);
 $("#t-next").onclick = () => go(ti + 1);
 $("#t-back").onclick = () => go(ti - 1);
 $("#t-skip").onclick = endTour;
-addEventListener("keydown", (e) => { if (ti < 0) return; if (e.key === "ArrowRight" || e.key === "Enter") go(ti + 1); if (e.key === "ArrowLeft") go(ti - 1); if (e.key === "Escape") endTour(); });
+addEventListener("keydown", (e) => { if (ti < 0) return; if (e.key === "ArrowRight") go(ti + 1); if (e.key === "ArrowLeft") go(ti - 1); if (e.key === "Escape") endTour(); });
 addEventListener("resize", () => { if (ti >= 0) place(); });
 
-/* ---------- init ---------- */
-renderKPI(); renderLTM(); renderTree(); renderMatrix(); renderStaff(); renderTopList();
-renderChips(); renderTable(); renderCard(); renderScenario(); renderRules();
-let seen = false; try { seen = localStorage.getItem("pmo-tour-done") === "1"; } catch (e) {}
+renderKPI(); renderLTM(); renderTree(); renderMatrix(); renderStaff();
+renderChips(); renderTable(); renderCard(); renderScenario(); wireRefs();
+let seen = false; try { seen = localStorage.getItem("pmo-tour-v2") === "1"; } catch (e) {}
 if (!seen) setTimeout(() => go(0), 900);
 </script>
 </body>
