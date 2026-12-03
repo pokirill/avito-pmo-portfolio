@@ -36,7 +36,7 @@ const cols = [
   ["Точность прошлых прогнозов", (p) => pct(p.s.acc) + (p.is_new ? " (средняя по типу)" : "")], ["Доказан эффект", (p) => p.evidence],
   ["Отдача новой ставки, год 1", (p) => r(p.s.yieldNew)],
   ["Донор", (p) => p.s.donor || ""], ["Правило донора", (p) => (p.s.cut ? p.s.cut.rule : "")], ["Освобождаем ставок", (p) => (p.s.cut ? p.s.cut.fte : "")],
-  ["Даём ставок", (p) => p.s.funded || ""], ["Решение", decision],
+  ["Даём ставок", (p) => p.s.funded || ""], ["Предложение", decision],
 ];
 const esc = (v) => { const s = String(v ?? ""); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const lines = [cols.map((c) => c[0]).join(";"), ...ps.map((p) => cols.map((c) => esc(c[1](p))).join(";"))];

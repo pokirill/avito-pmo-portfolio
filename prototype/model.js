@@ -82,13 +82,15 @@
     // 2.4 — кандидаты в доноры и действия по донорам
     ["деньги", "сделки", "внутренняя"].forEach((t) => {
       const arr = ex.filter((p) => p.type === t).sort((a, b) => a.s.perFte - b.s.perFte);
-      arr.slice(0, Math.max(1, Math.round(arr.length * RULES.weakestShare))).forEach((p) => (p.s.weakest = true));
+      const k = Math.max(1, Math.round(arr.length * RULES.weakestShare));
+      arr.slice(0, k).forEach((p) => (p.s.weakest = true));
+      META.weakLine = META.weakLine || {}; META.weakLine[t] = arr[k - 1].s.perFte;   // граница нижних 20% в типе
     });
     ex.forEach((p) => {
       const s = p.s;
       s.protected = p.legal || p.horizon === "долгая" || p.team_age_years < 1;
       s.donorReasons = [];
-      if (s.protected) { s.donor = "защищён"; return; }
+      if (s.protected) { s.donor = "защищён"; s.checks = [{ n: 1, q: "Защищён: закон, долгая ставка до контрольной точки, команда моложе года", hit: true, d: p.legal ? "закон или регулятор" : p.horizon === "долгая" ? "долгая ставка" : "команда моложе года" }]; return; }
       if (s.productLight === "red") s.donorReasons.push("красный");
       if (s.weakest) s.donorReasons.push("нижние 20% по отдаче на ставку в своём типе");
       if (p.manual_candidate) s.donorReasons.push(`предложение вертикали: ${p.manual_candidate}`);
@@ -96,6 +98,18 @@
       s.growth = s.runRate ? p.f1b / s.runRate - 1 : null;
       const mature = p.horizon === "ядро" && !p.request && s.productLight !== "red" && s.growth < RULES.matureGrowth && p.fte >= META.medianFte;
       const redTwice = s.productLight === "red" && p.prev_exec != null && p.prev_exec < RULES.productLight.red;
+      const pc = (x) => Math.round(x * 100) + "%";
+      // 2.4 — проверки по порядку; первое совпадение решает
+      s.mature = { core: p.horizon === "ядро", noAsk: !p.request, slow: s.growth < RULES.matureGrowth, big: p.fte >= META.medianFte, notRed: s.productLight !== "red" };
+      s.checks = [
+        { n: 1, q: "Защищён: закон, долгая ставка до контрольной точки, команда моложе года", hit: false, d: "нет" },
+        { n: 2, q: "Красный второе полугодие подряд, сейчас план < 60%", hit: redTwice && s.execNow < RULES.closeBelow, d: p.prev_exec != null ? `прошлое полугодие ${pc(p.prev_exec)}, сейчас ${pc(s.execNow)}` : `сейчас ${pc(s.execNow)}, прошлого нет` },
+        { n: 3, q: "Красный второе полугодие подряд, сейчас план 60–70%", hit: redTwice && s.execNow >= RULES.closeBelow, d: "" },
+        { n: 4, q: "Дубль другого продукта (предлагает вертикаль)", hit: p.manual_candidate === "дубль", d: p.manual_candidate === "дубль" ? "да" : "нет" },
+        { n: 5, q: "Зрелый: основной, не просит ставок, рост прогноза < 5%, команда больше медианы", hit: mature,
+          d: `${s.mature.core ? "основной ✓" : "не основной ✗"} · ${s.mature.noAsk ? "не просит ✓" : "просит ✗"} · рост ${s.growth == null ? "—" : (s.growth >= 0 ? "+" : "−") + (Math.abs(Math.round(s.growth * 1000)) / 10).toString().replace(".", ",") + "%"} ${s.mature.slow ? "✓" : "✗"} · команда ${p.fte} при медиане ${META.medianFte} ${s.mature.big ? "✓" : "✗"}` },
+        { n: 6, q: "Красный впервые или нижние 20% по окупаемости ставки в своём типе", hit: false, d: "" },
+      ];
       if (redTwice) {
         const close = s.execNow < RULES.closeBelow;
         s.donor = "донор";
@@ -107,6 +121,8 @@
         s.donor = "донор"; s.cut = { what: "сократить на 30%", rule: "зрелый", fte: Math.round(p.fte * RULES.cutMature),
           why: `зрелый: без новых ставок прогноз ${s.growth < 0 ? "снижается на " + Math.abs(Math.round(s.growth * 1000) / 10).toString().replace(".", ",") : "растёт на " + (Math.round(s.growth * 1000) / 10).toString().replace(".", ",")}% в год (порог роста — 5%), команда ${p.fte} ставок при медиане ${META.medianFte}` };
       } else s.donor = s.donorReasons.length ? "кандидат" : "";
+      if (s.donor === "кандидат") { s.checks[5].hit = true; s.checks[5].d = s.donorReasons.join(", "); }
+      const first = s.checks.findIndex((c) => c.hit); s.checks.forEach((c, i) => (c.skip = first >= 0 && i > first));
     });
 
     // 2.3 — кому даём: правила
@@ -125,7 +141,7 @@
       if (s.yieldNew <= 0) why.push("новые ставки не дают прироста");
       if (s.donor === "кандидат" || s.donor === "донор") why.push("кандидат в доноры");
       const parts = p.request / p.fte > RULES.maxChange;
-      s.give = why.length ? { ok: false, why } : { ok: true, amount: parts ? Math.max(1, Math.floor(p.fte * RULES.maxChange)) : p.request, mode: parts ? "частями" : "целиком", why: parts ? ["больше 20% команды — частями"] : [] };
+      s.give = why.length ? { ok: false, why } : { ok: true, amount: parts ? Math.max(1, Math.floor(p.fte * RULES.maxChange)) : p.request, mode: parts ? "частями" : "целиком", why: parts ? ["больше 30% команды — частями"] : [] };
     });
 
     // 2.3–2.4 — бюджет и очередь: (резерв + ставки доноров) × доля типа; внутри типа — по отдаче
@@ -157,6 +173,10 @@
     nw.forEach((p) => { const v = verticals[p.vertical]; v.newReq += p.request; v.newN += 1; v.got += p.s.funded || 0; });
     // окупаемость ставки вертикали: выручка за год ÷ ставки денежных продуктов; баланс: освобождаем − получаем
     Object.values(verticals).forEach((v) => { v.perFte = (v.revFact * 2) / v.moneyFte; v.balance = v.freed - v.got; v.exec = v.revFact / v.revPlan; });
+    // 2.5 — решения по вертикалям: лимит = нынешний − итог; разбор стратегии — план < 80% и окупаемость ставки ниже средней по компании
+    const vs = Object.values(verticals);
+    META.companyPerFte = vs.reduce((x, v) => x + v.revFact * 2, 0) / vs.reduce((x, v) => x + v.moneyFte, 0);
+    vs.forEach((v) => { v.review = v.exec < RULES.giveMinExec && v.perFte < META.companyPerFte; v.reviewOk = !v.review || v.got <= v.freed; });
     // 2.5 — мост LTM по годам, млрд ₽: действующие (одобренный запрос — прогноз со ставками, иначе без),
     // минус то, что теряем у доноров, плюс профинансированные новые
     const money = (p) => p.type === "деньги";
