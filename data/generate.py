@@ -44,7 +44,7 @@ def r(a, b, nd=0):
     return round(v, nd) if nd else int(round(v))
 
 
-def fte_split(total=1500, n=60):
+def fte_split(total=1460, n=60):  # 1460 в продуктах + 40 свободный резерв = 1500
     raw = [random.lognormvariate(3.1, 0.45) for _ in range(n)]
     raw = [min(max(x, 10), 50) for x in raw]
     k = (total - 20) / (sum(raw) - raw[0])  # первый слот — Помощник, 20 ставок
@@ -152,10 +152,36 @@ def main():
             p["f1b"], p["f2b"], p["f3b"] = p["f1"], p["f2"], p["f3"]
         if name == "Помощник продавца":  # в условии нет — допущение, запрашиваем
             p.update(f1b=130, f2b=250, f3b=380)
+        p["is_new"] = False
         products.append(p)
 
+    # Новые инициативы: ставок пока нет, просят «с нуля». Отдельный генератор — не сдвигает синтетику действующих.
+    NEW = [("Авто", "Подписка на обслуживание авто", "деньги", "рост", 12, "данные"),
+           ("Товары", "Маркетплейс б/у электроники", "деньги", "долгая", 14, "оценка команды"),
+           ("Недвижимость", "Онлайн-сделка с ипотекой", "деньги", "рост", 10, "A/B-тест"),
+           ("Услуги", "AI-подбор исполнителя", "сделки", "рост", 8, "данные"),
+           ("Работа", "Маркетплейс подработки для бизнеса", "деньги", "долгая", 12, "оценка команды"),
+           ("Горизонталь", "AI-модерация объявлений", "внутренняя", "рост", 9, "данные"),
+           ("Горизонталь", "Единая программа лояльности", "деньги", "долгая", 15, "оценка команды")]
+    rn = random.Random(2026)
+    for k, (vert, name, ptype, horizon, req, ev) in enumerate(NEW):
+        unit = {"деньги": "млн ₽", "сделки": "тыс. сделок", "внутренняя": "индекс"}[ptype]
+        per = {"деньги": rn.uniform(4, 8), "сделки": rn.uniform(10, 20), "внутренняя": rn.uniform(4, 8)}[ptype]
+        g = {"рост": (0.6, 1.4, 2.0), "долгая": (0.25, 1.0, 2.2)}[horizon]
+        f = [round(req * per * x, 0) for x in g]
+        cost = round(req * COST_PER_FTE * 1.2, 1)
+        products.append(dict(
+            id=f"N{k + 1:02d}", name=name, vertical=vert, type=ptype, horizon=horizon, metric="выручка" if ptype == "деньги" else ptype,
+            unit=unit, fte=0, request=req, cost=cost, other_cost=round(cost - req * COST_PER_FTE, 1), is_new=True,
+            plan_h=None, fact_h=None, prev_exec=None, accuracy=None, revenue_plan_h=None, revenue_fact_h=None,
+            ebitda_plan_h=None, ebitda_fact_h=None, f1=f[0], f2=f[1], f3=f[2], f1b=0, f2b=0, f3b=0,
+            e1=round(f[0] - cost, 0), e2=round(f[1] - cost * 1.02, 0), e3=round(f[2] - cost * 1.04, 0),
+            evidence=ev, deps_unconfirmed=rn.choice([0, 1, 2, 3]), deps_confirmed=0, fix_share=None, ab_done=None, ab_win=None,
+            expected_pct=None, guard_breach=False, legal=False, team_age_years=0, manual_candidate="",
+            fte_plan_y1=req, request_outside=True, assumption="Новая инициатива: истории нет, точность — средняя по типу обещания."))
+
     # Резерв компании сейчас (свободные ставки) и цель доли долгих ставок
-    meta = dict(total_fte=1500, reserve_new_now=40, long_bets_target=0.10, cost_per_fte=COST_PER_FTE,
+    meta = dict(total_fte=1500, fte_in_products=sum(p["fte"] for p in products), reserve_new_now=40, long_bets_target=0.10, cost_per_fte=COST_PER_FTE,
                 company_growth_y1_bn=6, note="Все данные синтетические.")
     # LTM: цель и «бизнес сам» в млрд ₽ прироста к текущему году
     ltm = [dict(year="Год 1", target_growth_bn=6.5, base_growth_bn=4.3),

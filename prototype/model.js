@@ -1,162 +1,177 @@
-// Правила модели из docs/solution.md. Один источник расчётов для дашборда и проверок.
-// Номера разделов в комментариях — ссылки на документ.
+// Правила модели из docs/solution.md — единственный источник расчётов для дашборда и итоговой таблицы.
+// Номера разделов документа — в комментариях.
 (function (root) {
   const RULES = {
-    probBuckets: [[4, 6, "низкая"], [7, 9, "средняя"], [10, 12, "высокая"]],          // 1.3 шаг 2
-    matrixTop: { "средняя треть|высокая": true, "дорогая треть|средняя": true, "дорогая треть|высокая": true }, // 1.3 шаг 3
-    growthShare: 0.05,                                                                  // 1.2 п.3
-    productLight: { green: 0.9, red: 0.7 },                                             // 2.1
-    teamLight: { greenFix: 0.3, redFix: 0.5 },                                          // 2.1
-    giveMinExec: 0.8,                                                                   // 2.3
-    maxChange: 0.2,                                                                     // 2.3
-    weakestShare: 0.2,                                                                  // 2.4
-    typeShares: { "деньги": 0.7, "сделки": 0.15, "внутренняя": 0.15 },                 // 1.1 — доли ставок по типам (задаёт топ, допущение)
+    probBuckets: [[4, 6, "низкая"], [7, 9, "средняя"], [10, 12, "высокая"]],                 // 1.2 шаг 2
+    matrixTop: { "средняя треть|высокая": true, "дорогая треть|средняя": true, "дорогая треть|высокая": true }, // 1.2 шаг 3
+    growthShare: 0.05,                                                                       // 1.1 п.3
+    productLight: { green: 0.9, red: 0.7 },                                                  // 2.1
+    teamLight: { greenFix: 0.3, redFix: 0.5 },                                               // 2.1
+    giveMinExec: 0.8,                                                                        // 2.3
+    maxChange: 0.2,                                                                          // 2.3
+    weakestShare: 0.2,                                                                       // 2.4
+    closeBelow: 0.6,                                                                         // 2.4: донор с планом < 60% — закрываем
+    cutDonor: 0.5, cutMature: 0.3, cutDuplicate: 0.5,                                        // 2.4: сколько ставок высвобождаем
+    discoveryFte: 3,                                                                         // 2.3: новая без доказательств — дискавери
+    typeShares: { "деньги": 0.7, "сделки": 0.15, "внутренняя": 0.15 },                       // 1.1 — доли по типам (задаёт топ; допущение)
   };
+  const THIRD = ["дешёвая треть", "средняя треть", "дорогая треть"];
+  let META = {};
 
-  const thirdLabel = ["дешёвая треть", "средняя треть", "дорогая треть"];
-
-  function score(p, all) {
-    // 1.3 шаг 1 — стоимость и трети по всему портфелю
-    const sorted = [...all].sort((a, b) => a.cost - b.cost);
-    const rank = sorted.findIndex((x) => x.id === p.id);
-    const third = Math.min(2, Math.floor((rank * 3) / sorted.length));
-    const bounds = [sorted[Math.floor(sorted.length / 3)].cost, sorted[Math.floor((2 * sorted.length) / 3)].cost];
-
-    // 1.3 шаг 2 — четыре ответа
-    const exec = p.fact_h / p.plan_h; // план прошлого (только что закрытого) полугодия
-    const qPlan = exec >= 0.9 ? 1 : exec >= 0.7 ? 2 : 3;
-    const qPayback = p.e1 > 0 ? 1 : p.e2 > 0 ? 2 : 3;
-    const qEvidence = { "A/B-тест": 1, "данные": 2, "оценка команды": 3 }[p.evidence];
-    const qDeps = p.deps_unconfirmed <= 1 ? 1 : p.deps_unconfirmed === 2 ? 2 : 3;
-    const prob = qPlan + qPayback + qEvidence + qDeps;
-    const probLabel = RULES.probBuckets.find(([a, b]) => prob >= a && prob <= b)[2];
-
-    // 1.3 шаг 3 — клетка матрицы
-    const cell = `${thirdLabel[third]}|${probLabel}`;
-    const matrixTop = !!RULES.matrixTop[cell];
-
-    // 1.2 — кто решает
-    const runRate = p.fact_h * 2;
-    const corrected = p.f1 * p.accuracy;
-    const growthBn = p.type === "деньги" ? Math.max(0, corrected - runRate) / 1000 : 0;
-    const reasons = [];
-    if (matrixTop) reasons.push("матрица рисков");
-    if (p.request > 0 && p.request_outside) reasons.push("ставки извне вертикали");
-    if (growthBn >= RULES.growthShare * META.company_growth_y1_bn) reasons.push("≥5% роста компании");
-    if (p.legal) reasons.push("закон / регулятор");
-
+  function score(p, all, avgAcc) {
+    const s = {};
+    // 1.2 шаг 1 — стоимость и трети по всему портфелю
+    // трети считаем по действующим продуктам; новые раскладываем по тем же границам
+    const sorted = all.filter((x) => !x.is_new).sort((a, b) => a.cost - b.cost);
+    s.bounds = [sorted[Math.floor(sorted.length / 3)].cost, sorted[Math.floor((2 * sorted.length) / 3)].cost];
+    if (p.is_new) s.third = p.cost < s.bounds[0] ? 0 : p.cost < s.bounds[1] ? 1 : 2;
+    else s.third = Math.min(2, Math.floor((sorted.findIndex((x) => x.id === p.id) * 3) / sorted.length));
+    s.thirdLabel = THIRD[s.third];
+    s.acc = p.is_new ? avgAcc[p.type] : p.accuracy;                       // 2.3: у новой — средняя точность типа
+    s.execNow = p.is_new ? null : p.fact_h / p.plan_h;
+    // 1.2 шаг 2 — четыре ответа
+    const a = {};
+    a.qPlan = p.is_new ? 2 : s.execNow >= 0.9 ? 1 : s.execNow >= 0.7 ? 2 : 3;   // у новой истории нет — 2
+    a.qPayback = p.e1 > 0 ? 1 : p.e2 > 0 ? 2 : 3;
+    a.qEvidence = { "A/B-тест": 1, "данные": 2, "оценка команды": 3 }[p.evidence];
+    a.qDeps = p.deps_unconfirmed <= 1 ? 1 : p.deps_unconfirmed === 2 ? 2 : 3;
+    s.answers = a;
+    s.prob = a.qPlan + a.qPayback + a.qEvidence + a.qDeps;
+    s.probLabel = RULES.probBuckets.find(([x, y]) => s.prob >= x && s.prob <= y)[2];
+    s.matrixTop = !!RULES.matrixTop[`${s.thirdLabel}|${s.probLabel}`];
     // 2.1 — светофоры
-    const execNow = p.fact_h / p.plan_h;
-    const productLight = p.guard_breach || execNow < RULES.productLight.red ? "red" : execNow < RULES.productLight.green ? "yellow" : "green";
-    const teamLight = p.fix_share > RULES.teamLight.redFix || p.ab_done === 0 ? "red"
-      : p.fix_share < RULES.teamLight.greenFix && p.ab_win > 0 ? "green" : "yellow";
-    const atRisk = p.expected_pct < RULES.productLight.red;
-
-    // 2.3 — отдача новых ставок: (прогноз с запросом − прогноз без запроса) × точность ÷ новые ставки, год 1
-    const gain = (p.f1 - p.f1b) * p.accuracy;
-    const yieldNew = p.request > 0 ? gain / p.request : null;
-    const yieldByYear = p.request > 0 ? [1, 2, 3].map((y) => ((p["f" + y] - p["f" + y + "b"]) * p.accuracy) / p.request) : null;
-    const perFte = runRate / p.fte;
-
-    // 2.2 — решение по двум светофорам
-    let action;
-    if (productLight === "red") action = teamLight === "red" ? "процессы и техдолг; кандидат в доноры" : "разбор причин; разработчики временно на другие продукты; кандидат в доноры";
-    else if (teamLight === "red") action = "ставки не добавляем: сначала техдолг";
-    else if (productLight === "green" && teamLight === "green") action = "главный кандидат на ставки";
-    else action = "держим курс";
-
-    // 2.3 — даём ли ставки
-    let give = null;
-    if (p.request > 0) {
-      const why = [];
-      if (productLight === "red") why.push("продукт красный");
-      if (teamLight === "red") why.push("команда красная");
-      if (execNow < RULES.giveMinExec) why.push("план < 80%");
-      if (yieldNew <= 0) why.push("новые ставки не дают прироста");
-      const parts = p.request / p.fte > RULES.maxChange;
-      give = why.length ? { ok: false, why } : { ok: true, parts, why: parts ? ["больше 20% команды — частями"] : [] };
+    if (p.is_new) { s.productLight = "new"; s.teamLight = "new"; s.atRisk = false; }
+    else {
+      s.productLight = p.guard_breach || s.execNow < RULES.productLight.red ? "red" : s.execNow < RULES.productLight.green ? "yellow" : "green";
+      s.teamLight = p.fix_share > RULES.teamLight.redFix || p.ab_done === 0 ? "red" : p.fix_share < RULES.teamLight.greenFix && p.ab_win > 0 ? "green" : "yellow";
+      s.atRisk = p.expected_pct < RULES.productLight.red;
     }
-
-    return {
-      third, thirdLabel: thirdLabel[third], bounds, answers: { qPlan, qPayback, qEvidence, qDeps }, prob, probLabel,
-      matrixTop, reasons, toTop: reasons.length > 0, execNow, productLight, teamLight, atRisk,
-      runRate, corrected, gain, yieldNew, yieldByYear, perFte, action, give, growthBn,
-    };
+    // 2.3 — отдача новых ставок: (прогноз с запросом − без запроса) × точность ÷ новые ставки
+    s.runRate = p.is_new ? 0 : p.fact_h * 2;
+    s.perFte = p.fte ? s.runRate / p.fte : 0;
+    s.gain = p.request ? (p.f1 - p.f1b) * s.acc : 0;
+    s.yieldNew = p.request ? s.gain / p.request : null;
+    s.yieldByYear = p.request ? [1, 2, 3].map((y) => ((p["f" + y] - p["f" + y + "b"]) * s.acc) / p.request) : null;
+    s.growthBn = p.type === "деньги" && p.request ? Math.max(0, s.gain) / 1000 : 0;
+    // 1.1 — кто решает
+    s.reasons = [];
+    if (s.matrixTop) s.reasons.push("матрица рисков");
+    if (p.is_new) s.reasons.push("новая — ставки из резерва компании");
+    else if (p.request > 0 && p.request_outside) s.reasons.push("ставки извне вертикали");
+    if (s.growthBn >= RULES.growthShare * META.company_growth_y1_bn) s.reasons.push("≥5% роста компании");
+    if (p.legal) s.reasons.push("закон / регулятор");
+    s.toTop = s.reasons.length > 0;
+    // 2.2 — что делаем по двум светофорам
+    s.action = p.is_new ? "новая инициатива — в общую очередь"
+      : s.productLight === "red" ? (s.teamLight === "red" ? "процессы и техдолг; кандидат в доноры" : "разбор причин, разработчики временно на другие продукты; кандидат в доноры")
+      : s.teamLight === "red" ? "ставки не добавляем: сначала техдолг"
+      : s.productLight === "green" && s.teamLight === "green" ? "главный кандидат на ставки" : "держим курс";
+    return s;
   }
-
-  let META = { company_growth_y1_bn: 20 };
 
   function computeAll(data) {
     META = data.meta;
     const ps = data.products.map((p) => ({ ...p }));
-    ps.forEach((p) => (p.s = score(p, ps)));
+    const ex = ps.filter((p) => !p.is_new);
+    const avgAcc = {};
+    ["деньги", "сделки", "внутренняя"].forEach((t) => { const a = ex.filter((p) => p.type === t); avgAcc[t] = a.reduce((x, p) => x + p.accuracy, 0) / a.length; });
+    ps.forEach((p) => (p.s = score(p, ps, avgAcc)));
 
-    // 2.4 — кандидаты в доноры: красный; нижние 20% по продуктивности в своём типе; вручную — зрелые, дубли
-    const byType = {};
-    ps.forEach((p) => (byType[p.type] = byType[p.type] || []).push(p));
-    Object.values(byType).forEach((arr) => {
-      const sorted = [...arr].sort((a, b) => a.s.perFte - b.s.perFte);
-      const cut = Math.max(1, Math.round(arr.length * RULES.weakestShare));
-      sorted.slice(0, cut).forEach((p) => (p.s.weakest = true));
-    });
-    ps.forEach((p) => {
-      const protectedP = p.legal || p.horizon === "долгая" || p.team_age_years < 1;
-      const reasons = [];
-      if (p.s.productLight === "red") reasons.push("красный");
-      if (p.s.weakest) reasons.push("нижние 20% по отдаче в типе");
-      if (p.manual_candidate) reasons.push(`по предложению: ${p.manual_candidate}`);
-      p.s.donorReasons = protectedP ? [] : reasons;
-      p.s.protected = protectedP;
-      const redTwice = p.s.productLight === "red" && p.prev_exec != null && p.prev_exec < RULES.productLight.red;
-      p.s.donor = protectedP ? "не донор" : redTwice ? "донор" : reasons.length ? "кандидат" : "";
-      if (p.s.give && p.s.give.ok && (p.s.donor === "кандидат" || p.s.donor === "донор")) p.s.give = { ok: false, why: ["кандидат в доноры"] };
-    });
-    // 2.3 — очередь выдачи: внутри типа по убыванию отдачи
-    // 2.3 — очередь внутри типа по отдаче; бюджет типа = (резерв + ставки доноров) × доля типа (1.1)
-    const donorFree = ps.filter((p) => p.s.donor === "донор").reduce((s, p) => s + Math.round(p.fte * 0.5), 0);
-    const budgetAll = META.reserve_new_now + donorFree;
+    // 2.4 — кандидаты в доноры и действия по донорам
     ["деньги", "сделки", "внутренняя"].forEach((t) => {
-      let left = Math.round(budgetAll * RULES.typeShares[t]);
+      const arr = ex.filter((p) => p.type === t).sort((a, b) => a.s.perFte - b.s.perFte);
+      arr.slice(0, Math.max(1, Math.round(arr.length * RULES.weakestShare))).forEach((p) => (p.s.weakest = true));
+    });
+    ex.forEach((p) => {
+      const s = p.s;
+      s.protected = p.legal || p.horizon === "долгая" || p.team_age_years < 1;
+      s.donorReasons = [];
+      if (s.protected) { s.donor = "защищён"; return; }
+      if (s.productLight === "red") s.donorReasons.push("красный");
+      if (s.weakest) s.donorReasons.push("нижние 20% по отдаче на ставку в своём типе");
+      if (p.manual_candidate) s.donorReasons.push(`предложение вертикали: ${p.manual_candidate}`);
+      const redTwice = s.productLight === "red" && p.prev_exec != null && p.prev_exec < RULES.productLight.red;
+      if (redTwice) {
+        const close = s.execNow < RULES.closeBelow;
+        s.donor = "донор";
+        s.cut = { what: close ? "закрыть" : "сократить вдвое", fte: close ? p.fte : Math.round(p.fte * RULES.cutDonor),
+          why: close ? `красный второе полугодие подряд и план ниже ${RULES.closeBelow * 100}% (${Math.round(s.execNow * 100)}%)` : "красный второе полугодие подряд" };
+      } else if (p.manual_candidate === "дубль") {
+        s.donor = "донор"; s.cut = { what: "объединить с основным", fte: Math.round(p.fte * RULES.cutDuplicate), why: "дублирует другой продукт вертикали" };
+      } else if (p.manual_candidate === "зрелый") {
+        s.donor = "донор"; s.cut = { what: "сократить на 30%", fte: Math.round(p.fte * RULES.cutMature), why: "зрелый продукт: большая команда уже не нужна" };
+      } else s.donor = s.donorReasons.length ? "кандидат" : "";
+    });
+
+    // 2.3 — кому даём: правила
+    ps.forEach((p) => {
+      const s = p.s; if (!p.request) return;
+      if (p.is_new) {
+        s.give = p.evidence === "оценка команды"
+          ? { ok: true, amount: Math.min(RULES.discoveryFte, p.request), mode: "дискавери", why: ["эффект только оценкой команды — сначала проверить проблему"] }
+          : { ok: true, amount: Math.ceil(p.request / 2), mode: "первая часть", why: ["остальное после контрольной точки"] };
+        return;
+      }
+      const why = [];
+      if (s.productLight === "red") why.push("продукт красный");
+      if (s.teamLight === "red") why.push("команда красная");
+      if (s.execNow < RULES.giveMinExec) why.push("план < 80%");
+      if (s.yieldNew <= 0) why.push("новые ставки не дают прироста");
+      if (s.donor === "кандидат" || s.donor === "донор") why.push("кандидат в доноры");
+      const parts = p.request / p.fte > RULES.maxChange;
+      s.give = why.length ? { ok: false, why } : { ok: true, amount: parts ? Math.max(1, Math.floor(p.fte * RULES.maxChange)) : p.request, mode: parts ? "частями" : "целиком", why: parts ? ["больше 20% команды — частями"] : [] };
+    });
+
+    // 2.3–2.4 — бюджет и очередь: (резерв + ставки доноров) × доля типа; внутри типа — по отдаче
+    const freed = ex.filter((p) => p.s.cut).reduce((x, p) => x + p.s.cut.fte, 0);
+    META.budgetAll = META.reserve_new_now + freed;
+    META.freed = freed;
+    ["деньги", "сделки", "внутренняя"].forEach((t) => {
+      let left = Math.round(META.budgetAll * RULES.typeShares[t]);
       ps.filter((p) => p.type === t && p.s.give && p.s.give.ok).sort((a, b) => b.s.yieldNew - a.s.yieldNew).forEach((p, i) => {
         p.s.queue = i + 1;
-        if (p.request <= left) { left -= p.request; p.s.funded = true; }
-        else { p.s.funded = false; p.s.give = { ok: false, wait: true, why: ["в очереди: не хватило резерва типа «" + t + "»"] }; }
+        if (p.s.give.amount <= left) { left -= p.s.give.amount; p.s.funded = p.s.give.amount; }
+        else { p.s.funded = 0; p.s.give = { ok: false, wait: true, why: [`ждёт резерва: бюджет типа «${t}» исчерпан`] }; }
       });
     });
-    META.budgetAll = budgetAll;
     return ps;
   }
 
   function portfolio(ps, data) {
+    const ex = ps.filter((p) => !p.is_new), nw = ps.filter((p) => p.is_new);
     const verticals = {};
-    ps.forEach((p) => {
-      const v = (verticals[p.vertical] = verticals[p.vertical] || { name: p.vertical, fte: 0, request: 0, revPlan: 0, revFact: 0, ebPlan: 0, ebFact: 0, red: 0, n: 0, top: 0, donorFte: 0 });
+    ex.forEach((p) => {
+      const v = (verticals[p.vertical] = verticals[p.vertical] || { name: p.vertical, fte: 0, request: 0, revPlan: 0, revFact: 0, ebPlan: 0, ebFact: 0, red: 0, n: 0, top: 0, freed: 0, newReq: 0, newN: 0 });
       v.fte += p.fte; v.request += p.request; v.n += 1;
       if (p.type === "деньги") { v.revPlan += p.plan_h; v.revFact += p.fact_h; v.ebPlan += p.ebitda_plan_h; v.ebFact += p.ebitda_fact_h; }
       if (p.s.productLight === "red") v.red += 1;
       if (p.s.toTop) v.top += 1;
-      if (p.s.donor === "донор") v.donorFte += Math.round(p.fte * 0.5);
+      if (p.s.cut) v.freed += p.s.cut.fte;
     });
-    // LTM: прирост от продуктов (денежные, с поправкой на точность), млрд ₽
-    // 2.5 — вклад продуктов: прогноз с запросом, только если запрос одобрен; иначе прогноз без новых ставок
+    nw.forEach((p) => { verticals[p.vertical].newReq += p.request; verticals[p.vertical].newN += 1; });
+    // 2.5 — мост LTM по годам, млрд ₽: действующие (одобренный запрос — прогноз со ставками, иначе без),
+    // минус то, что теряем у доноров, плюс профинансированные новые
+    const money = (p) => p.type === "деньги";
     const ltm = data.ltm.map((y, i) => {
-      const key = ["f1", "f2", "f3"][i];
-      const used = (p) => (p.s.give && p.s.give.ok ? p[key] : p[key + "b"]);
-      const add = ps.filter((p) => p.type === "деньги").reduce((s, p) => s + (used(p) * p.accuracy - p.s.runRate), 0) / 1000;
-      const promised = ps.filter((p) => p.type === "деньги").reduce((s, p) => s + (p[key] - p.s.runRate), 0) / 1000;
-      return { ...y, products_bn: add, promised_bn: promised, gap_bn: y.target_growth_bn - y.base_growth_bn - add };
+      const k = "f" + (i + 1);
+      const exist = ex.filter(money).reduce((x, p) => x + ((p.s.funded ? p[k] : p[k + "b"]) * p.s.acc - p.s.runRate), 0) / 1000;
+      const lost = ex.filter((p) => money(p) && p.s.cut).reduce((x, p) => x + p.s.cut.fte * p.s.perFte, 0) / 1000;
+      const added = nw.filter(money).reduce((x, p) => x + (p.s.funded ? p[k] * p.s.acc * (p.s.funded / p.request) : 0), 0) / 1000;
+      const promised = ex.filter(money).reduce((x, p) => x + (p[k] - p.s.runRate), 0) / 1000;
+      const products = exist - lost + added;
+      return { ...y, exist_bn: exist, lost_bn: lost, new_bn: added, products_bn: products, promised_bn: promised, gap_bn: y.target_growth_bn - y.base_growth_bn - products };
     });
-    const requests = ps.reduce((s, p) => s + p.request, 0);
-    const donorFte = ps.filter((p) => p.s.donor === "донор").reduce((s, p) => s + Math.round(p.fte * 0.5), 0);
-    const candidateFte = ps.filter((p) => p.s.donor === "кандидат").reduce((s, p) => s + Math.round(p.fte * 0.2), 0);
-    const longFte = ps.filter((p) => p.horizon === "долгая").reduce((s, p) => s + p.fte, 0);
-    return { verticals: Object.values(verticals), ltm, requests, donorFte, candidateFte, longFte, top: ps.filter((p) => p.s.toTop) };
+    const requestsExist = ex.reduce((x, p) => x + p.request, 0), requestsNew = nw.reduce((x, p) => x + p.request, 0);
+    const funded = ps.reduce((x, p) => x + (p.s.funded || 0), 0);
+    const longFte = ex.filter((p) => p.horizon === "долгая").reduce((x, p) => x + p.fte, 0);
+    return { verticals: Object.values(verticals), ltm, requestsExist, requestsNew, funded, freed: META.freed, budget: META.budgetAll, longFte,
+      top: ex.filter((p) => p.s.toTop), cuts: ex.filter((p) => p.s.cut), newOnes: nw };
   }
 
   // Сценарий: n ставок от донора получателю. Эффект на выручку по годам, млн ₽ (линейное упрощение).
   function scenario(from, to, n) {
     return [1, 2, 3].map((y) => {
-      const perNew = to.request > 0 ? Math.max(0, to.s.yieldByYear[y - 1]) : to.s.perFte * to.accuracy;
+      const perNew = to.request > 0 ? Math.max(0, to.s.yieldByYear[y - 1]) : to.s.perFte * to.s.acc;
       const gain = to.type === "деньги" ? n * perNew : 0;
       const lose = from.type === "деньги" ? n * from.s.perFte : 0;
       return { year: y, gain, lose, net: gain - lose };
