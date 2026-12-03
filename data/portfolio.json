@@ -64,7 +64,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 26,
    "request_outside": true,
-   "assumption": "Цифры из условия. Доказанность, зависимости и данные команды — допущение, запрашиваем."
+   "assumption": "Цифры из условия. Доказанность, зависимости и данные команды — допущение, запрашиваем.",
+   "f1b": 130,
+   "f2b": 250,
+   "f3b": 380
   },
   {
    "id": "P02",
@@ -105,7 +108,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 15,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 173.0,
+   "f2b": 185.0,
+   "f3b": 193.0
   },
   {
    "id": "P03",
@@ -146,7 +152,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 33,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 255.0,
+   "f2b": 271.0,
+   "f3b": 315.0
   },
   {
    "id": "P04",
@@ -187,7 +196,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 56,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 708.0,
+   "f2b": 1020.0,
+   "f3b": 1483.0
   },
   {
    "id": "P05",
@@ -228,7 +240,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 38,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 478.0,
+   "f2b": 518.0,
+   "f3b": 561.0
   },
   {
    "id": "P06",
@@ -269,7 +284,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 13,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 201.0,
+   "f2b": 218.0,
+   "f3b": 243.0
   },
   {
    "id": "P07",
@@ -310,7 +328,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 14,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 137.0,
+   "f2b": 151.0,
+   "f3b": 159.0
   },
   {
    "id": "P08",
@@ -351,7 +372,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 21,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 310.0,
+   "f2b": 437.0,
+   "f3b": 612.0
   },
   {
    "id": "P09",
@@ -392,7 +416,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 32,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 424.0,
+   "f2b": 497.0,
+   "f3b": 583.0
   },
   {
    "id": "P10",
@@ -433,7 +460,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 43,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 307.0,
+   "f2b": 602.0,
+   "f3b": 853.0
   },
   {
    "id": "P11",
@@ -474,7 +504,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 36,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 249.0,
+   "f2b": 515.0,
+   "f3b": 756.0
   },
   {
    "id": "P12",
@@ -515,7 +548,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 35,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 845.0,
+   "f2b": 981.0,
+   "f3b": 1145.0
   },
   {
    "id": "P13",
@@ -556,7 +592,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 42,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 1668.0,
+   "f2b": 1859.0,
+   "f3b": 1975.0
   },
   {
    "id": "P14",
@@ -597,7 +636,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 21,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 246.0,
+   "f2b": 276.0,
+   "f3b": 290.0
   },
   {
    "id": "P15",
@@ -638,7 +680,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 27,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 350.0,
+   "f2b": 380.0,
+   "f3b": 416.0
   },
   {
    "id": "P16",
@@ -679,7 +724,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 13,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 119.0,
+   "f2b": 139.0,
+   "f3b": 162.0
   },
   {
    "id": "P17",
@@ -720,7 +768,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 17,
    "request_outside": true,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 222.0,
+   "f2b": 303.0,
+   "f3b": 403.0
   },
   {
    "id": "P18",
@@ -761,7 +812,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 31,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 214.0,
+   "f2b": 417.0,
+   "f3b": 645.0
   },
   {
    "id": "P19",
@@ -802,7 +856,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 35,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 420.0,
+   "f2b": 475.0,
+   "f3b": 492.0
   },
   {
    "id": "P20",
@@ -843,7 +900,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 25,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 146.0,
+   "f2b": 329.0,
+   "f3b": 439.0
   },
   {
    "id": "P21",
@@ -884,7 +944,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 11,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 133.0,
+   "f2b": 153.0,
+   "f3b": 167.0
   },
   {
    "id": "P22",
@@ -925,7 +988,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 53,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 455.0,
+   "f2b": 491.0,
+   "f3b": 532.0
   },
   {
    "id": "P23",
@@ -966,7 +1032,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 19,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 169.0,
+   "f2b": 230.0,
+   "f3b": 336.0
   },
   {
    "id": "P24",
@@ -1007,7 +1076,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 22,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 353.0,
+   "f2b": 482.0,
+   "f3b": 700.0
   },
   {
    "id": "P25",
@@ -1048,7 +1120,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 11,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 162.0,
+   "f2b": 190.0,
+   "f3b": 201.0
   },
   {
    "id": "P26",
@@ -1089,7 +1164,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 53,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 3106.0,
+   "f2b": 6546.0,
+   "f3b": 8680.0
   },
   {
    "id": "P27",
@@ -1130,7 +1208,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 52,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 305.0,
+   "f2b": 314.0,
+   "f3b": 304.0
   },
   {
    "id": "P28",
@@ -1171,7 +1252,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 23,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 223.0,
+   "f2b": 237.0,
+   "f3b": 276.0
   },
   {
    "id": "P29",
@@ -1212,7 +1296,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 12,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 166.0,
+   "f2b": 171.0,
+   "f3b": 196.0
   },
   {
    "id": "P30",
@@ -1253,7 +1340,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 18,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 288.0,
+   "f2b": 325.0,
+   "f3b": 373.0
   },
   {
    "id": "P31",
@@ -1294,7 +1384,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 11,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 144.0,
+   "f2b": 159.0,
+   "f3b": 167.0
   },
   {
    "id": "P32",
@@ -1335,7 +1428,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 33,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 1036.0,
+   "f2b": 1161.0,
+   "f3b": 1210.0
   },
   {
    "id": "P33",
@@ -1376,7 +1472,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 21,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 213.0,
+   "f2b": 233.0,
+   "f3b": 258.0
   },
   {
    "id": "P34",
@@ -1417,7 +1516,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 39,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 314.0,
+   "f2b": 398.0,
+   "f3b": 428.0
   },
   {
    "id": "P35",
@@ -1458,7 +1560,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 25,
    "request_outside": true,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 293.0,
+   "f2b": 377.0,
+   "f3b": 527.0
   },
   {
    "id": "P36",
@@ -1499,7 +1604,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 45,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 711.0,
+   "f2b": 993.0,
+   "f3b": 1382.0
   },
   {
    "id": "P37",
@@ -1540,7 +1648,10 @@
    "manual_candidate": "зрелый",
    "fte_plan_y1": 23,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 233.0,
+   "f2b": 237.0,
+   "f3b": 247.0
   },
   {
    "id": "P38",
@@ -1581,7 +1692,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 16,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 215.0,
+   "f2b": 226.0,
+   "f3b": 245.0
   },
   {
    "id": "P39",
@@ -1622,7 +1736,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 33,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 325.0,
+   "f2b": 348.0,
+   "f3b": 402.0
   },
   {
    "id": "P40",
@@ -1663,7 +1780,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 37,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 619.0,
+   "f2b": 635.0,
+   "f3b": 696.0
   },
   {
    "id": "P41",
@@ -1704,7 +1824,10 @@
    "manual_candidate": "дубль",
    "fte_plan_y1": 21,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 211.0,
+   "f2b": 287.0,
+   "f3b": 414.0
   },
   {
    "id": "P42",
@@ -1745,7 +1868,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 15,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 310.0,
+   "f2b": 363.0,
+   "f3b": 418.0
   },
   {
    "id": "P43",
@@ -1786,7 +1912,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 22,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 318.0,
+   "f2b": 444.0,
+   "f3b": 590.0
   },
   {
    "id": "P44",
@@ -1827,7 +1956,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 24,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 318.0,
+   "f2b": 365.0,
+   "f3b": 395.0
   },
   {
    "id": "P45",
@@ -1868,7 +2000,10 @@
    "manual_candidate": "зрелый",
    "fte_plan_y1": 16,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 233.0,
+   "f2b": 267.0,
+   "f3b": 299.0
   },
   {
    "id": "P46",
@@ -1909,7 +2044,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 33,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 343.0,
+   "f2b": 684.0,
+   "f3b": 979.0
   },
   {
    "id": "P47",
@@ -1950,7 +2088,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 32,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 267.0,
+   "f2b": 307.0,
+   "f3b": 346.0
   },
   {
    "id": "P48",
@@ -1991,7 +2132,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 31,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 222.0,
+   "f2b": 240.0,
+   "f3b": 283.0
   },
   {
    "id": "P49",
@@ -2032,7 +2176,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 15,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 104.0,
+   "f2b": 125.0,
+   "f3b": 151.0
   },
   {
    "id": "P50",
@@ -2073,7 +2220,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 22,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 159.0,
+   "f2b": 167.0,
+   "f3b": 167.0
   },
   {
    "id": "P51",
@@ -2114,7 +2264,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 19,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 189.0,
+   "f2b": 199.0,
+   "f3b": 214.0
   },
   {
    "id": "P52",
@@ -2155,7 +2308,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 31,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 251.0,
+   "f2b": 366.0,
+   "f3b": 508.0
   },
   {
    "id": "P53",
@@ -2196,7 +2352,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 31,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 326.0,
+   "f2b": 344.0,
+   "f3b": 386.0
   },
   {
    "id": "P54",
@@ -2237,7 +2396,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 13,
    "request_outside": true,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 176.0,
+   "f2b": 243.0,
+   "f3b": 360.0
   },
   {
    "id": "P55",
@@ -2278,7 +2440,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 19,
    "request_outside": true,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 175.0,
+   "f2b": 194.0,
+   "f3b": 204.0
   },
   {
    "id": "P56",
@@ -2319,7 +2484,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 23,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 212.0,
+   "f2b": 236.0,
+   "f3b": 280.0
   },
   {
    "id": "P57",
@@ -2360,7 +2528,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 27,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 348.0,
+   "f2b": 381.0,
+   "f3b": 443.0
   },
   {
    "id": "P58",
@@ -2401,7 +2572,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 26,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 1750,
+   "f2b": 2300,
+   "f3b": 2900
   },
   {
    "id": "P59",
@@ -2442,7 +2616,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 18,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 226.0,
+   "f2b": 245.0,
+   "f3b": 288.0
   },
   {
    "id": "P60",
@@ -2483,7 +2660,10 @@
    "manual_candidate": "",
    "fte_plan_y1": 41,
    "request_outside": false,
-   "assumption": ""
+   "assumption": "",
+   "f1b": 220.0,
+   "f2b": 259.0,
+   "f3b": 294.0
   }
  ]
 }

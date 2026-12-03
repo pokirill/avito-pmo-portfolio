@@ -10,6 +10,7 @@
     giveMinExec: 0.8,                                                                   // 2.3
     maxChange: 0.2,                                                                     // 2.3
     weakestShare: 0.2,                                                                  // 2.4
+    typeShares: { "деньги": 0.7, "сделки": 0.15, "внутренняя": 0.15 },                 // 1.1 — доли ставок по типам (задаёт топ, допущение)
   };
 
   const thirdLabel = ["дешёвая треть", "средняя треть", "дорогая треть"];
@@ -51,9 +52,10 @@
       : p.fix_share < RULES.teamLight.greenFix && p.ab_win > 0 ? "green" : "yellow";
     const atRisk = p.expected_pct < RULES.productLight.red;
 
-    // 2.3 — отдача новых ставок и продуктивность
-    const gain = corrected - runRate;
+    // 2.3 — отдача новых ставок: (прогноз с запросом − прогноз без запроса) × точность ÷ новые ставки, год 1
+    const gain = (p.f1 - p.f1b) * p.accuracy;
     const yieldNew = p.request > 0 ? gain / p.request : null;
+    const yieldByYear = p.request > 0 ? [1, 2, 3].map((y) => ((p["f" + y] - p["f" + y + "b"]) * p.accuracy) / p.request) : null;
     const perFte = runRate / p.fte;
 
     // 2.2 — решение по двум светофорам
@@ -78,7 +80,7 @@
     return {
       third, thirdLabel: thirdLabel[third], bounds, answers: { qPlan, qPayback, qEvidence, qDeps }, prob, probLabel,
       matrixTop, reasons, toTop: reasons.length > 0, execNow, productLight, teamLight, atRisk,
-      runRate, corrected, gain, yieldNew, perFte, action, give, growthBn,
+      runRate, corrected, gain, yieldNew, yieldByYear, perFte, action, give, growthBn,
     };
   }
 
@@ -110,8 +112,18 @@
       if (p.s.give && p.s.give.ok && (p.s.donor === "кандидат" || p.s.donor === "донор")) p.s.give = { ok: false, why: ["кандидат в доноры"] };
     });
     // 2.3 — очередь выдачи: внутри типа по убыванию отдачи
-    ["деньги", "сделки", "внутренняя"].forEach((t) =>
-      ps.filter((p) => p.type === t && p.s.give && p.s.give.ok).sort((a, b) => b.s.yieldNew - a.s.yieldNew).forEach((p, i) => (p.s.queue = i + 1)));
+    // 2.3 — очередь внутри типа по отдаче; бюджет типа = (резерв + ставки доноров) × доля типа (1.1)
+    const donorFree = ps.filter((p) => p.s.donor === "донор").reduce((s, p) => s + Math.round(p.fte * 0.5), 0);
+    const budgetAll = META.reserve_new_now + donorFree;
+    ["деньги", "сделки", "внутренняя"].forEach((t) => {
+      let left = Math.round(budgetAll * RULES.typeShares[t]);
+      ps.filter((p) => p.type === t && p.s.give && p.s.give.ok).sort((a, b) => b.s.yieldNew - a.s.yieldNew).forEach((p, i) => {
+        p.s.queue = i + 1;
+        if (p.request <= left) { left -= p.request; p.s.funded = true; }
+        else { p.s.funded = false; p.s.give = { ok: false, wait: true, why: ["в очереди: не хватило резерва типа «" + t + "»"] }; }
+      });
+    });
+    META.budgetAll = budgetAll;
     return ps;
   }
 
@@ -126,9 +138,11 @@
       if (p.s.donor === "донор") v.donorFte += Math.round(p.fte * 0.5);
     });
     // LTM: прирост от продуктов (денежные, с поправкой на точность), млрд ₽
+    // 2.5 — вклад продуктов: прогноз с запросом, только если запрос одобрен; иначе прогноз без новых ставок
     const ltm = data.ltm.map((y, i) => {
       const key = ["f1", "f2", "f3"][i];
-      const add = ps.filter((p) => p.type === "деньги").reduce((s, p) => s + (p[key] * p.accuracy - p.s.runRate), 0) / 1000;
+      const used = (p) => (p.s.give && p.s.give.ok ? p[key] : p[key + "b"]);
+      const add = ps.filter((p) => p.type === "деньги").reduce((s, p) => s + (used(p) * p.accuracy - p.s.runRate), 0) / 1000;
       const promised = ps.filter((p) => p.type === "деньги").reduce((s, p) => s + (p[key] - p.s.runRate), 0) / 1000;
       return { ...y, products_bn: add, promised_bn: promised, gap_bn: y.target_growth_bn - y.base_growth_bn - add };
     });
@@ -139,6 +153,16 @@
     return { verticals: Object.values(verticals), ltm, requests, donorFte, candidateFte, longFte, top: ps.filter((p) => p.s.toTop) };
   }
 
-  const api = { RULES, computeAll, portfolio };
+  // Сценарий: n ставок от донора получателю. Эффект на выручку по годам, млн ₽ (линейное упрощение).
+  function scenario(from, to, n) {
+    return [1, 2, 3].map((y) => {
+      const perNew = to.request > 0 ? Math.max(0, to.s.yieldByYear[y - 1]) : to.s.perFte * to.accuracy;
+      const gain = to.type === "деньги" ? n * perNew : 0;
+      const lose = from.type === "деньги" ? n * from.s.perFte : 0;
+      return { year: y, gain, lose, net: gain - lose };
+    });
+  }
+
+  const api = { RULES, computeAll, portfolio, scenario };
   if (typeof module !== "undefined") module.exports = api; else root.PMO = api;
 })(typeof window !== "undefined" ? window : globalThis);
