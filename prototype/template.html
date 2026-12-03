@@ -97,6 +97,14 @@ svg .val { fill: var(--ink); font-size: 13px; font-weight: 700; }
 .dot:hover, .dot:focus { transform: scale(1.5); outline: none; }
 .dot.green { background: var(--good); } .dot.yellow { background: var(--warn); } .dot.red { background: var(--crit); }
 .dot.new { background: var(--surface); box-shadow: inset 0 0 0 3px var(--accent-2); }
+.res { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 980px) { .res { grid-template-columns: repeat(3, 1fr); } }
+.res .f { background: var(--soft); border-radius: 14px; padding: 10px 12px; } .res .f .v { font-size: 22px; font-weight: 800; } .res .f .l { font-size: 12.5px; color: var(--ink-2); }
+.res .f.total { background: var(--dark); color: var(--surface); } .res .f.total .l { color: var(--surface); opacity: .75; }
+.deficit { background: var(--soft); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
+.deficit ol { margin: 6px 0 0; padding-left: 20px; } .deficit li { margin: 3px 0; }
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; color: var(--ink-2); }
+.tools select { width: auto; margin: 0; padding: 6px 10px; }
 .flow3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .flow3 .f { background: var(--soft); border-radius: 16px; padding: 12px 14px; }
 .flow3 .f .v { font-size: 24px; font-weight: 800; } .flow3 .f .l { font-size: 13px; color: var(--ink-2); }
@@ -152,7 +160,7 @@ input[type=range] { width: 100%; accent-color: var(--dark); }
   <header>
     <div>
       <h1>Портфель продуктов</h1>
-      <div class="sub">Прототип к модели портфельного управления · 60 действующих продуктов и 7 новых инициатив · 1500 ставок · <b>данные синтетические</b> · <a href="../docs/index.html" target="_blank" rel="noopener">документ</a> · <a href="../data/portfolio_table.xlsx">таблица данных</a></div>
+      <div class="sub">Прототип к модели портфельного управления · 60 действующих и 7 новых продуктов · 1500 ставок · <b>данные синтетические</b> · <a href="../docs/index.html" target="_blank" rel="noopener">документ</a> · <a href="../data/portfolio_table.xlsx">таблица данных</a></div>
     </div>
     <div class="spacer"></div>
     <div class="seg-ctl" role="tablist">
@@ -167,8 +175,11 @@ input[type=range] { width: 100%; accent-color: var(--dark); }
     <div class="grid g4" style="margin-bottom:16px" id="kpi"></div>
 
     <div class="card sec" id="s-vert">
-      <div class="sec-h"><span class="num">1</span><h2>Как идут вертикали</h2><a class="ref" data-ref="2.1">§2.1</a></div>
-      <p class="how"><b>Как читать:</b> полоса — выручка за полугодие: заливка — факт, чёрная черта — план; цвет — выполнение: <span class="light green"><i></i>90% и больше</span> <span class="light yellow"><i></i>70–90%</span> <span class="light red"><i></i>меньше 70%</span>. Справа — сколько продуктов красные, сколько у топа, сколько ставок просят и сколько освобождаем. Нажмите на строку — откроются продукты вертикали.</p>
+      <div class="sec-h"><span class="num">1</span><h2>Вертикали и ставки</h2><a class="ref" data-ref="2.1">§2.1</a><a class="ref" data-ref="2.4">§2.4</a></div>
+      <p class="how"><b>Сначала — баланс ставок компании:</b> сколько занято, сколько свободно и сколько просят. Ниже — как закрываем дефицит по правилам.</p>
+      <div class="res" id="res"></div><div class="deficit" id="deficit"></div>
+      <p class="how"><b>Таблица вертикалей.</b> Полоса — выручка за полугодие: заливка — факт, чёрная черта — план; цвет — выполнение: <span class="light green"><i></i>90% и больше</span> <span class="light yellow"><i></i>70–90%</span> <span class="light red"><i></i>меньше 70%</span>. <b>Окупаемость ставки</b> — сколько выручки за год приносит одна ставка. Последние колонки — ставки в этом ревью: сколько вертикаль просит, сколько получает по правилам, сколько освобождает у доноров и итог — <b>отдаёт</b> она ставки другим или <b>получает</b>. Нажмите на строку — продукты вертикали.</p>
+      <div class="tools">Сортировать: <select id="v-sort"><option value="">как обычно</option><option value="perFte">по окупаемости ставки</option><option value="exec">по выполнению плана</option><option value="balance">по итогу: кто отдаёт больше</option></select></div>
       <div style="overflow-x:auto"><table id="vtable"></table></div><div class="insight" id="vert-insight" style="margin-top:12px"></div>
     </div>
 
@@ -180,8 +191,8 @@ input[type=range] { width: 100%; accent-color: var(--dark); }
 
     <div class="card sec" id="s-staff">
       <div class="sec-h"><span class="num">3</span><h2>Откуда взять ставки: что закрываем и кому отдаём</h2><a class="ref" data-ref="2.4">§2.4</a><a class="ref" data-ref="2.3">§2.3</a></div>
-      <p class="how"><b>Как читать:</b> слева — откуда берём ставки: свободный резерв и доноры с причиной по правилам. Справа — кому отдаём: очередь по отдаче новой ставки внутри типа обещания. Людей не сокращаем: команды закрытых продуктов переходят в другие.</p>
-      <div class="flow3" id="flow3"></div>
+      <p class="how"><b>Как читать:</b> слева — откуда берём ставки: свободный резерв и доноры, у каждого — правило и причина. Справа — кому отдаём: очередь по отдаче новой ставки внутри цели продукта (выручка, сделки, опыт). Команды закрытых продуктов переходят в другие продукты.</p>
+      
       <div class="grid g2">
         <div><h3 style="font-size:15px;margin:0 0 6px">Откуда берём</h3><div style="overflow-x:auto"><table id="cuts"></table></div></div>
         <div><h3 style="font-size:15px;margin:0 0 6px">Кому отдаём</h3><div style="overflow-x:auto;max-height:640px"><table id="gives"></table></div></div>
@@ -207,11 +218,13 @@ input[type=range] { width: 100%; accent-color: var(--dark); }
 
   <section class="screen" id="vertical">
     <div class="chips" id="vchips"></div>
-    <div class="grid g2" style="align-items:start">
+    <div class="grid g2" style="align-items:start;grid-template-columns:1.25fr 1fr">
       <div class="card" id="c-table">
         <div class="sec-h"><h2 id="vtitle">Продукты</h2><a class="ref" data-ref="2.1">§2.1</a><a class="ref" data-ref="2.2">§2.2</a></div>
-        <p class="how"><b>Светофор продукта</b> — выполнил ли план. <b>Светофор команды</b> — сможет ли с пользой потратить новые ставки. <b>Решение</b> — что делаем по правилам. Нажмите строку — справа три ответа по продукту.</p>
+        <p class="how">Под названием — цель продукта (выручка, сделки или опыт и безопасность) и срок эффекта. <b>Окупаемость ставки</b> — сколько выручки за год приносит одна ставка. <b>Светофор продукта</b> — выполнил ли план. <b>Светофор команды</b> — сможет ли с пользой потратить новые ставки. <b>Решение</b> — что делаем по правилам. Нажмите строку — справа три ответа по продукту.</p>
         <div class="vsum" id="vsum"></div>
+        <div class="tools">Сортировать: <select id="p-sort"><option value="">как обычно</option><option value="perFte">по окупаемости ставки ↑ (сначала слабые)</option><option value="perFteDesc">по окупаемости ставки ↓</option><option value="yield">по отдаче новой ставки ↓</option></select>
+          <label class="chk" style="margin:0"><input type="checkbox" id="p-weak">только нижние 20% по окупаемости</label></div>
         <div style="overflow:auto;max-height:72vh"><table id="ptable"></table></div>
       </div>
       <div class="card" id="c-card"><div id="pcard"></div></div>
@@ -249,6 +262,11 @@ const COST = DATA.meta.cost_per_fte;
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + " " + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
 const H = PS.find((p) => p.name === "Помощник продавца");
 let selected = H, vfilter = H.vertical;
+const TYPE_TXT = { "деньги": "цель — выручка", "сделки": "цель — сделки", "внутренняя": "цель — опыт и безопасность" };
+const HOR_TXT = { "ядро": "основной продукт", "рост": "рост: эффект за 1–2 года", "долгая": "долгая ставка: эффект через 2–3 года" };
+const TYPE_SHORT = { "деньги": "выручка", "сделки": "сделки", "внутренняя": "опыт и безопасность" };
+const HOR_SHORT = { "ядро": "основной", "рост": "рост 1–2 года", "долгая": "долгая 2–3 года" };
+const U = (p) => (p.unit === "млн ₽" ? "млн ₽" : p.unit);
 
 /* ---------- подсказки, окна, ссылки на правила ---------- */
 const RULE_TIP = {
@@ -257,9 +275,9 @@ const RULE_TIP = {
   "1.3": "Стоимость → треть портфеля; вероятность провала = сумма 4 ответов (план, окупаемость, доказанность, зависимости); клетка → вертикаль или топ.",
   "2.1": "Продукт: ≥90% плана — зелёный, 70–90% — жёлтый, <70% — красный. Команда: исправления <30% и есть успешные A/B — зелёная; >50% или нет тестов — красная.",
   "2.2": "Оба зелёные — кандидат на ставки; продукт зелёный, команда красная — сначала техдолг; продукт красный — разбор причин, кандидат в доноры.",
-  "2.3": "Отдача = (прогноз с новыми ставками − без них) × точность ÷ число ставок. Даём, если план ≥80%, команда не красная, не кандидат в доноры. Новые — частями.",
-  "2.4": "Красный второе полугодие подряд: план <60% — закрываем, 60–70% — сокращаем вдвое. Дубль — объединяем, зрелый — −30%. Люди переходят, не увольняются.",
-  "2.5": "Цель LTM − что бизнес даст сам − что добавят продукты (с поправкой, минус доноры, плюс новые) = разрыв.",
+  "2.3": "Отдача = (прогноз с новыми ставками − без них) × точность ÷ число ставок. Даём, если план ≥80%, команда не красная, не кандидат в доноры; >30% команды — частями. Новые — частями.",
+  "2.4": "Красный второе полугодие подряд: план <60% — закрываем, 60–70% — −30%. Зрелый (рост прогноза <5%, команда больше медианы) — −30%. Дубль — объединяем. Не больше ±30% команды за полгода.",
+  "2.5": "Раз в полгода: цель LTM − что бизнес даст сам − что добавят продукты (с поправкой, минус доноры, плюс новые) = разрыв.",
   "2.6": "Команды сдают план, факт, прогноз и запрос; плюс три поля. Остальное — из систем.",
   "2.7": "Пример из условия задачи по шагам.",
 };
@@ -300,8 +318,8 @@ const grow = (root) => setTimeout(() => $$("[data-w]", root).forEach((e) => (e.s
 /* ---------- методика: только правила, без данных ---------- */
 function openMethod() {
   openModal(`<div class="small muted">Методика · правила из документа</div><h2>Как это работает</h2>
-  <p>Раз в полгода каждый продукт проходит <b>три вопроса</b>, раз в год топ проверяет <b>LTM</b>. Ответы считаются автоматически из данных ревью — у каждого правила значок <span class="ref">§</span> ведёт в документ.</p>
-  <div class="steps-row"><span class="s">1. Кто решает?</span><span class="arr">→</span><span class="s">2. Как идёт продукт?</span><span class="arr">→</span><span class="s">3. Дать или забрать ставки?</span><span class="arr">→</span><span class="s">Раз в год: хватает ли на LTM?</span></div>
+  <p>Раз в полгода каждый продукт проходит <b>три вопроса</b>, и на том же ревью топ проверяет <b>LTM</b>. Ответы считаются автоматически из данных ревью — у каждого правила значок <span class="ref">§</span> ведёт в документ.</p>
+  <div class="steps-row"><span class="s">1. Кто решает?</span><span class="arr">→</span><span class="s">2. Как идёт продукт?</span><span class="arr">→</span><span class="s">3. Дать или забрать ставки?</span><span class="arr">→</span><span class="s">Хватает ли на LTM?</span></div>
 
   <h3><span class="num">1</span>Кто решает — топ или вертикаль <a class="ref" data-ref="1.3">§1.3</a></h3>
   <div class="rule"><b>Стоимость</b> = ставки × ${fmt(COST, 1)} млн в год + прочие расходы → продукт попадает в дешёвую, среднюю или дорогую треть портфеля.</div>
@@ -310,7 +328,7 @@ function openMethod() {
     <tr><td>дешёвая треть</td><td>вертикаль</td><td>вертикаль</td><td>вертикаль</td></tr>
     <tr><td>средняя треть</td><td>вертикаль</td><td>вертикаль</td><td><b>топ</b></td></tr>
     <tr><td>дорогая треть</td><td>вертикаль</td><td><b>топ</b></td><td><b>топ</b></td></tr></tbody></table>
-  <p>Ещё к топу <a class="ref" data-ref="1.2">§1.2</a>: ставки из другой вертикали или резерва — поэтому <b>все новые инициативы</b>; обещает ≥5% годового роста компании; закон или регулятор.</p>
+  <p>Ещё к топу <a class="ref" data-ref="1.2">§1.2</a>: ставки из другой вертикали или резерва — поэтому <b>все новые продукты</b>; обещает ≥5% годового роста компании; закон или регулятор.</p>
 
   <h3><span class="num">2</span>Как идёт продукт — два светофора <a class="ref" data-ref="2.1">§2.1</a></h3>
   <div class="rule"><b>Светофор продукта</b> — факт ÷ план: ${light("green", "90% и больше")} · ${light("yellow", "70–90%")} · ${light("red", "меньше 70% или защитная метрика ниже порога")}</div>
@@ -323,15 +341,16 @@ function openMethod() {
 
   <h3><span class="num">3</span>Дать или забрать ставки <a class="ref" data-ref="2.3">§2.3</a> <a class="ref" data-ref="2.4">§2.4</a></h3>
   <div class="rule"><b>Отдача новой ставки</b> = (прогноз с новыми ставками − прогноз без них) × точность прошлых прогнозов ÷ число новых ставок.</div>
-  <div class="rule"><b>Даём</b>, если план ≥ 80%, команда не красная, продукт не кандидат в доноры; больше 20% команды — частями. <b>Новая инициатива:</b> с данными или A/B — половина запроса, остальное после контрольной точки; только оценка команды — ${R.discoveryFte} ставки на дискавери. <b>Очередь:</b> внутри типа обещания по отдаче, пока хватает бюджета (резерв + ставки доноров).</div>
+  <div class="rule"><b>Даём</b>, если план ≥ 80%, команда не красная, продукт не кандидат в доноры; больше 30% команды — частями. <b>Новая инициатива:</b> с данными или A/B — половина запроса, остальное после контрольной точки; только оценка команды — ${R.discoveryFte} ставки на дискавери. <b>Очередь:</b> внутри типа обещания по отдаче, пока хватает бюджета (резерв + ставки доноров).</div>
   <table><thead><tr><th>Донор — что закрываем</th><th>Что делаем</th><th>В резерв</th></tr></thead><tbody>
     <tr><td>красный второе полугодие подряд, план &lt; 60%</td><td><b>закрываем</b>, команда переходит в другие продукты</td><td>все ставки</td></tr>
-    <tr><td>красный второе полугодие подряд, план 60–70%</td><td>сокращаем</td><td>половину</td></tr>
-    <tr><td>дубль другого продукта</td><td>объединяем с основным</td><td>половину</td></tr>
-    <tr><td>зрелый, большая команда не нужна</td><td>сокращаем</td><td>30%</td></tr></tbody></table>
-  <p class="small muted">Не доноры: обязательные по закону, долгие ставки до контрольной точки, команды моложе года.</p>
+    <tr><td>красный второе полугодие подряд, план 60–70%</td><td>−30% ставок</td><td>30%</td></tr>
+    <tr><td>зрелый: основной продукт, прогноз роста без новых ставок &lt; 5% в год, команда больше медианной (${DATA.meta.medianFte})</td><td>−30% ставок</td><td>30%</td></tr>
+    <tr><td>дубль другого продукта (предлагает вертикаль)</td><td>объединяем с основным</td><td>половину</td></tr></tbody></table>
+  <p class="small muted">Не больше ±30% команды за полгода. Не доноры: обязательные по закону, долгие ставки до контрольной точки, команды моложе года. <b>Вертикаль-донор</b> — где освобождается больше ставок, чем она получает: раз в год топ снижает её лимит на эту разницу.</p>
+  <div class="rule"><b>Баланс ставок</b> = (свободный резерв + ставки доноров) − запросы. Если минус — дефицит, закрываем по шагам: 1) правила отказывают красным и слабым командам; 2) новые получают первую часть или дискавери, остальное — после контрольной точки; 3) очередь по отдаче — нижние ждут; 4) не хватило — кандидаты в доноры отдают до 30%; 5) топ меняет доли целей или лимиты вертикалей.</div>
 
-  <h3><span class="num">✓</span>Раз в год: хватает ли продуктов на LTM <a class="ref" data-ref="2.5">§2.5</a></h3>
+  <h3><span class="num">✓</span>Раз в полгода: хватает ли продуктов на LTM <a class="ref" data-ref="2.5">§2.5</a></h3>
   <div class="rule">разрыв = цель LTM − что бизнес даст сам − (действующие продукты с поправкой − что теряем у доноров + новые инициативы). Разрыв через 2–3 года закрывают только долгие ставки.</div>
   <div style="display:flex;gap:8px;margin-top:16px"><div class="spacer"></div><button class="btn primary" id="m-tour">▶ Посмотреть на данных — тур по экрану</button></div>`);
   $("#m-tour").onclick = () => { closeModal(); go(0); };
@@ -344,7 +363,7 @@ function renderKPI() {
   const tiles = [
     { label: "Не хватает до LTM через 3 года", v: Math.max(0, y3.gap_bn), d: 1, s: " млрд ₽", badge: y3.gap_bn > 0 ? ["warn", "нужны долгие ставки"] : ["good", "хватает"], ref: "2.5" },
     { label: "Решает топ-менеджмент", text: `${top} + ${NW.length} новых`, badge: top >= 12 && top <= 15 ? ["good", "в цели 12–15 из 60"] : ["warn", "калибровать пороги"], ref: "1.2" },
-    { label: "Ставки: нашли / выдаём", text: `${PF.budget} / ${PF.funded}`, badge: PF.funded <= PF.budget ? ["good", "без сокращений людей"] : ["crit", "не хватает"], ref: "2.4" },
+    { label: "Ставки: просят / есть", text: `${PF.funnel.asked} / ${PF.funnel.budget}`, badge: PF.funnel.funded <= PF.funnel.budget ? ["good", `дефицит ${PF.funnel.deficit} закрыт правилами`] : ["crit", "не хватает"], ref: "2.4" },
     { label: "Ставки на долгие проекты", v: longShare * 100, d: 1, s: "%", badge: longShare >= DATA.meta.long_bets_target ? ["good", "цель ≥ 10%"] : ["warn", "ниже цели 10%"], ref: "2.4" },
   ];
   $("#kpi").innerHTML = tiles.map((t, i) => `<div class="card tile"><div class="label">${t.label}</div><div class="value" id="kv${i}">${t.text || ""}</div><div class="note"><span class="badge ${t.badge[0]}">${t.badge[0] === "good" ? "✓" : "!"} ${t.badge[1]}</span><a class="ref" data-ref="${t.ref}">§${t.ref}</a></div></div>`).join("");
@@ -353,25 +372,41 @@ function renderKPI() {
 
 /* ---------- 1. Вертикали ---------- */
 function renderVerticals() {
-  const max = Math.max(...PF.verticals.map((v) => Math.max(v.revPlan, v.revFact))) * 1.05;
-  const rows = PF.verticals.map((v) => {
-    const ex = v.revFact / v.revPlan, c = execLight(ex);
+  const F = PF.funnel, res = DATA.meta.reserve_new_now;
+  $("#res").innerHTML = [["Занято в продуктах", DATA.meta.fte_in_products], ["Свободный резерв", res], ["Освобождаем у доноров", PF.freed], ["Просят действующие", PF.requestsExist], ["Просят новые", PF.requestsNew]]
+    .map(([l, v]) => `<div class="f"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("") +
+    `<div class="f total"><div class="l">${F.deficit > 0 ? "Дефицит" : "Запас"}</div><div class="v">${Math.abs(F.deficit)}</div><div class="l">просят ${F.asked} − есть ${F.budget}</div></div>`;
+  $("#deficit").innerHTML = `<b>Как закрываем дефицит по правилам</b> <a class="ref" data-ref="2.4">§2.4</a><ol>
+    <li>Правила отказывают <b>${F.refused}</b> ставкам: красный продукт или команда, план ниже 80%, кандидат в доноры.</li>
+    <li>Новые получают первую часть или дискавери — <b>${F.deferred}</b> ставок откладываем до контрольных точек.</li>
+    <li>Очередь по отдаче внутри цели — ${PS.filter((p) => p.s.give && p.s.give.wait).length ? "часть запросов ждёт" : "в этот раз уместились все прошедшие правила"}.</li>
+    <li>Итог: даём <b>${F.funded}</b>, в резерве остаётся <b>${F.left}</b> — ${F.left >= F.deferred ? `хватает на вторые части новых (${F.deferred}) и ${F.left - F.deferred} на долгие ставки` : `не хватает на вторые части новых — нужен шаг 4`}.</li>
+    <li class="muted">Если бы не хватило: кандидаты в доноры отдают до 30% по решению вертикали; затем топ меняет доли целей или лимиты вертикалей.</li></ol>`;
+  const sortKey = $("#v-sort").value;
+  const vs = PF.verticals.slice();
+  if (sortKey === "perFte") vs.sort((a, b) => a.perFte - b.perFte); if (sortKey === "exec") vs.sort((a, b) => a.exec - b.exec); if (sortKey === "balance") vs.sort((a, b) => b.balance - a.balance);
+  const max = Math.max(...vs.map((v) => Math.max(v.revPlan, v.revFact))) * 1.05;
+  const minPer = Math.min(...vs.map((v) => v.perFte));
+  const rows = vs.map((v) => {
+    const c = execLight(v.exec);
+    const bal = v.balance > 0 ? `<span class="tag cand" title="освобождает больше, чем получает">отдаёт ${v.balance}</span>` : v.balance < 0 ? `<span class="tag give" title="получает больше, чем освобождает">получает ${-v.balance}</span>` : `<span class="muted">0</span>`;
     return `<tr class="row" data-v="${v.name}"><td><b>${v.name}</b></td><td class="r">${v.fte}</td>
-      <td style="min-width:260px"><span class="bullet" style="display:block" data-tip="выручка за полугодие: факт ${fmt(v.revFact)} из ${fmt(v.revPlan)} млн ₽"><span class="fill ${c}" data-w="${(v.revFact / max * 100).toFixed(1)}%"></span><span class="plan" style="left:calc(${(v.revPlan / max * 100).toFixed(1)}% - 1px)"></span></span></td>
-      <td>${light(c, pct(ex))}</td><td class="r">${v.red ? `<b style="color:var(--crit)">${v.red}</b>` : "0"}</td><td class="r">${v.top}</td>
-      <td class="r">+${v.request}</td><td class="r">${v.newReq ? "+" + v.newReq : "—"}</td><td class="r">${v.freed ? `<b>−${v.freed}</b>` : "—"}</td></tr>`;
+      <td style="min-width:200px"><span class="bullet" style="display:block" data-tip="выручка за полугодие: факт ${fmt(v.revFact)} из ${fmt(v.revPlan)} млн ₽"><span class="fill ${c}" data-w="${(v.revFact / max * 100).toFixed(1)}%"></span><span class="plan" style="left:calc(${(v.revPlan / max * 100).toFixed(1)}% - 1px)"></span></span></td>
+      <td>${light(c, pct(v.exec))}</td><td class="r">${v.perFte === minPer ? `<b style="color:var(--crit)">${fmt(v.perFte, 1)}</b>` : fmt(v.perFte, 1)}</td>
+      <td class="r">${v.red ? `<b style="color:var(--crit)">${v.red}</b>` : "0"}</td><td class="r">${v.top}</td>
+      <td class="r" data-tip="действующие +${v.request}, новые +${v.newReq}">+${v.request + v.newReq}</td><td class="r">+${v.got}</td><td class="r">${v.freed ? "−" + v.freed : "—"}</td><td>${bal}</td></tr>`;
   }).join("");
-  const tot = PF.verticals.reduce((a, v) => ({ fte: a.fte + v.fte, rp: a.rp + v.revPlan, rf: a.rf + v.revFact, red: a.red + v.red, top: a.top + v.top, req: a.req + v.request, nr: a.nr + v.newReq, fr: a.fr + v.freed }), { fte: 0, rp: 0, rf: 0, red: 0, top: 0, req: 0, nr: 0, fr: 0 });
-  $("#vtable").innerHTML = `<thead><tr><th>Вертикаль</th><th class="r">Ставки</th><th>Выручка: факт и план</th><th>Выполнено</th><th class="r">Красных</th><th class="r">У топа</th><th class="r">Просят действующие</th><th class="r">Просят новые</th><th class="r">Освобождаем</th></tr></thead><tbody>${rows}
-    <tr><td><b>Компания</b></td><td class="r"><b>${tot.fte}</b></td><td class="small muted">${fmt(tot.rf)} из ${fmt(tot.rp)} млн ₽</td><td>${light(execLight(tot.rf / tot.rp), pct(tot.rf / tot.rp))}</td><td class="r"><b>${tot.red}</b></td><td class="r"><b>${tot.top}</b></td><td class="r"><b>+${tot.req}</b></td><td class="r"><b>+${tot.nr}</b></td><td class="r"><b>−${tot.fr}</b></td></tr></tbody>`;
+  const tot = PF.verticals.reduce((a, v) => ({ fte: a.fte + v.fte, rp: a.rp + v.revPlan, rf: a.rf + v.revFact, mf: a.mf + v.moneyFte, red: a.red + v.red, top: a.top + v.top, req: a.req + v.request + v.newReq, got: a.got + v.got, fr: a.fr + v.freed }), { fte: 0, rp: 0, rf: 0, mf: 0, red: 0, top: 0, req: 0, got: 0, fr: 0 });
+  $("#vtable").innerHTML = `<thead><tr><th>Вертикаль</th><th class="r">Ставки</th><th>Выручка: факт и план</th><th>Выполнено</th><th class="r">Окупаемость ставки,<br>млн ₽ в год</th><th class="r">Красных<br>продуктов</th><th class="r">Решает<br>топ</th><th class="r">Просят<br>ставок</th><th class="r">Даём</th><th class="r">Освобождаем</th><th>Итог для<br>вертикали</th></tr></thead><tbody>${rows}
+    <tr><td><b>Компания</b></td><td class="r"><b>${tot.fte}</b></td><td class="small muted">${fmt(tot.rf)} из ${fmt(tot.rp)} млн ₽</td><td>${light(execLight(tot.rf / tot.rp), pct(tot.rf / tot.rp))}</td><td class="r"><b>${fmt(tot.rf * 2 / tot.mf, 1)}</b></td><td class="r"><b>${tot.red}</b></td><td class="r"><b>${tot.top}</b></td><td class="r"><b>+${tot.req}</b></td><td class="r"><b>+${tot.got}</b></td><td class="r"><b>−${tot.fr}</b></td><td class="small muted">+ резерв ${DATA.meta.reserve_new_now}</td></tr></tbody>`;
   $$("#vtable tr.row").forEach((tr) => (tr.onclick = () => { vfilter = tr.dataset.v; selected = PS.find((p) => p.vertical === vfilter && !p.is_new); renderChips(); renderTable(); show("vertical"); scrollTo({ top: 0, behavior: "smooth" }); }));
   $$("#vtable [data-tip]").forEach((el) => bindTip(el, el.dataset.tip));
   grow($("#vtable"));
-  const worst = [...PF.verticals].sort((a, b) => a.revFact / a.revPlan - b.revFact / b.revPlan)[0];
+  const worst = [...PF.verticals].sort((a, b) => a.exec - b.exec)[0];
+  const donorsV = PF.verticals.filter((v) => v.balance > 0).sort((a, b) => b.balance - a.balance), recV = PF.verticals.filter((v) => v.balance < 0);
   $("#vert-insight").innerHTML = `<h3>Что видно</h3>
-    <p><b>Слабее всех — ${worst.name}:</b> ${pct(worst.revFact / worst.revPlan)} плана, ${plural(worst.red, "красный продукт", "красных продукта", "красных продуктов")}; здесь же освобождаем ${worst.freed} ставок.</p>
-    <p><b>Красных продуктов ${tot.red} из 60.</b> По правилам они не получают ставок: разбор причин, кандидаты в доноры; красные второе полугодие подряд — закрываем или сокращаем.</p>
-    <p class="muted small">Выручка — только продукты с денежным обещанием; сделки и внутренние метрики — в карточках.</p>`;
+    <p><b>Слабее всех — ${worst.name}:</b> ${pct(worst.exec)} плана, ${plural(worst.red, "красный продукт", "красных продукта", "красных продуктов")}, окупаемость ставки ${fmt(worst.perFte, 1)} млн ₽ в год — ниже всех; здесь же освобождаем ${worst.freed} ставок.</p>
+    <p><b>Вертикали-доноры:</b> ${donorsV.map((v) => `${v.name} (отдаёт ${v.balance})`).join(", ")}. <b>Получатели:</b> ${recV.map((v) => `${v.name} (+${-v.balance})`).join(", ")}. Раз в год топ переносит лимиты на эту разницу.</p>`;
 }
 
 /* ---------- 2. Матрица ---------- */
@@ -405,23 +440,20 @@ function renderMatrix() {
 
 /* ---------- 3. Откуда ставки ---------- */
 function renderStaff() {
-  const res = DATA.meta.reserve_new_now, left = PF.budget - PF.funded;
-  $("#flow3").innerHTML = `
-    <div class="f"><div class="l">Нашли без сокращений</div><div class="v">${PF.budget} ставок</div><div class="small">свободный резерв ${res} + у доноров ${PF.freed}</div></div>
-    <div class="f"><div class="l">Отдаём по правилам</div><div class="v">${PF.funded} ставок</div><div class="small">${PS.filter((p) => p.s.funded && !p.is_new).length} действующим, ${PS.filter((p) => p.s.funded && p.is_new).length} новым</div></div>
-    <div class="f"><div class="l">Остаётся в резерве</div><div class="v">${left} ставок</div><div class="small">на вторую часть новых после контрольных точек и долгие ставки</div></div>`;
+  const res = DATA.meta.reserve_new_now;
   const cuts = PF.cuts.slice().sort((a, b) => b.s.cut.fte - a.s.cut.fte);
-  $("#cuts").innerHTML = `<thead><tr><th>Продукт</th><th>Что делаем и почему</th><th class="r">Ставки</th></tr></thead><tbody>
+  $("#cuts").innerHTML = `<thead><tr><th>Откуда</th><th>Правило и причина</th><th class="r">Ставки</th></tr></thead><tbody>
     <tr><td><b>Свободный резерв</b></td><td class="small muted">ставки, не закреплённые за продуктами</td><td class="r"><b>${res}</b></td></tr>` +
     cuts.map((p) => `<tr class="row" data-id="${p.id}"><td>${p.name}<br><span class="small muted">${p.vertical} · ${p.s.toTop ? "решает топ" : "решает вертикаль"}</span></td>
-      <td><span class="tag ${p.s.cut.what === "закрыть" ? "donor" : "cand"}">${p.s.cut.what}</span><br><span class="small muted">${p.s.cut.why}</span></td><td class="r"><b>${p.s.cut.fte}</b> <span class="small muted">из ${p.fte}</span></td></tr>`).join("") +
-    `<tr><td colspan="2" class="small muted">Красные впервые и слабейшие по отдаче — ставки пока не забираем: разбор причин, решение через полгода.</td><td class="r small muted">${EX.filter((p) => p.s.donor === "кандидат").length} продуктов</td></tr></tbody>`;
+      <td><span class="tag ${p.s.cut.what === "закрыть" ? "donor" : "cand"}">${p.s.cut.what}</span> <span class="small"><b>${p.s.cut.rule}</b></span><br><span class="small muted">${p.s.cut.why}</span></td><td class="r"><b>${p.s.cut.fte}</b> <span class="small muted">из ${p.fte}</span></td></tr>`).join("") +
+    `<tr><td><b>Итого</b></td><td class="small muted">кандидаты в доноры (${EX.filter((p) => p.s.donor === "кандидат").length} продуктов: красные впервые и слабые по окупаемости) — ставки пока не забираем, разбор причин</td><td class="r"><b>${PF.budget}</b></td></tr></tbody>`;
   const gives = PS.filter((p) => p.s.funded).sort((a, b) => (b.is_new - a.is_new) || (b.s.yieldNew - a.s.yieldNew));
   const refused = PS.filter((p) => p.request && !p.s.funded);
-  $("#gives").innerHTML = `<thead><tr><th>Кому</th><th>Сколько и как</th><th class="r">Отдача ставки</th></tr></thead><tbody>` +
-    gives.map((p) => `<tr class="row" data-id="${p.id}"><td>${p.name} ${p.is_new ? `<span class="tag new">новая</span>` : ""}<br><span class="small muted">${p.vertical} · ${p.type}</span></td>
-      <td><span class="tag give">+${p.s.funded} из ${p.request}</span><br><span class="small muted">${p.s.give.mode}${p.s.give.mode === "дискавери" ? ": сначала проверить проблему" : p.s.give.mode === "первая часть" ? ": остальное после контрольной точки" : ""}</span></td><td class="r">${fmt(p.s.yieldNew, 1)} <span class="small muted">${p.unit === "млн ₽" ? "млн" : p.unit}</span></td></tr>`).join("") +
-    `<tr><td colspan="3" class="small muted"><b>Не даём ${plural(refused.length, "запросу", "запросам", "запросам")}</b>: ${refused.map((p) => `${p.name} — ${p.s.give.why[0]}`).join("; ")}.</td></tr></tbody>`;
+  $("#gives").innerHTML = `<thead><tr><th>Кому</th><th>Сколько и как</th><th class="r">Отдача новой<br>ставки в год</th></tr></thead><tbody>` +
+    gives.map((p) => `<tr class="row" data-id="${p.id}"><td>${p.name} ${p.is_new ? `<span class="tag new">новый</span>` : ""}<br><span class="small muted">${p.vertical} · ${TYPE_TXT[p.type]}</span></td>
+      <td><span class="tag give">+${p.s.funded} из ${p.request}</span><br><span class="small muted">${p.s.give.mode === "дискавери" ? "дискавери: сначала проверить проблему" : p.s.give.mode === "первая часть" ? "первая часть, остальное после контрольной точки" : p.s.give.mode}</span></td><td class="r">${fmt(p.s.yieldNew, 1)} <span class="small muted">${p.unit === "млн ₽" ? "млн ₽" : p.unit}</span></td></tr>`).join("") +
+    `<tr><td><b>Итого</b></td><td colspan="2"><b>+${PF.funded}</b> <span class="small muted">· в резерве остаётся ${PF.funnel.left}</span></td></tr>
+     <tr><td colspan="3" class="small muted"><b>Отказ ${plural(refused.length, "запросу", "запросам", "запросам")}</b>: ${refused.map((p) => `${p.name} — ${p.s.give.why[0]}`).join("; ")}.</td></tr></tbody>`;
   $$("#cuts tr.row, #gives tr.row").forEach((tr) => (tr.onclick = () => openProduct(tr.dataset.id)));
 }
 
@@ -457,7 +489,7 @@ function renderLTM() {
 /* ---------- экран «Вертикаль и продукт» ---------- */
 function renderChips() {
   const vs = ["Топ", "Новые", "Все", ...PF.verticals.map((v) => v.name)];
-  const label = { Топ: "Решает топ", Новые: "Новые инициативы" };
+  const label = { Топ: "Решает топ", Новые: "Новые продукты" };
   $("#vchips").innerHTML = vs.map((v) => `<button aria-pressed="${v === vfilter}" data-v="${v}">${label[v] || v}</button>`).join("");
   $$("#vchips button").forEach((b) => (b.onclick = () => { vfilter = b.dataset.v; renderChips(); renderTable(); }));
 }
@@ -468,55 +500,67 @@ function decisionTag(p) {
   return `<span class="muted small">держим курс</span>`;
 }
 function renderTable() {
-  const rows = PS.filter((p) => vfilter === "Все" || (vfilter === "Топ" ? p.s.toTop : vfilter === "Новые" ? p.is_new : p.vertical === vfilter));
-  if (!rows.some((p) => p.id === selected.id)) selected = rows[0];
-  $("#vtitle").textContent = { Топ: "Решает топ-менеджмент", Новые: "Новые инициативы", Все: "Все продукты" }[vfilter] || vfilter;
-  $("#vsum").innerHTML = `<span><b>${rows.length}</b> продуктов</span><span><b>${rows.reduce((s, p) => s + p.fte, 0)}</b> ставок</span><span>красных: <b>${rows.filter((p) => p.s.productLight === "red").length}</b></span><span>просят: <b>+${rows.reduce((s, p) => s + p.request, 0)}</b></span>`;
-  $("#ptable").innerHTML = `<thead><tr><th>Продукт</th><th class="r">Ставки</th><th>Светофор<br>продукта</th><th>Светофор<br>команды</th><th>Решение</th></tr></thead><tbody>` +
+  let rows = PS.filter((p) => vfilter === "Все" || (vfilter === "Топ" ? p.s.toTop : vfilter === "Новые" ? p.is_new : p.vertical === vfilter));
+  if ($("#p-weak").checked) rows = rows.filter((p) => p.s.weakest);
+  const k = $("#p-sort").value;
+  if (k === "perFte") rows.sort((a, b) => (a.fte ? a.s.perFte : 1e9) - (b.fte ? b.s.perFte : 1e9));
+  if (k === "perFteDesc") rows.sort((a, b) => (b.fte ? b.s.perFte : -1) - (a.fte ? a.s.perFte : -1));
+  if (k === "yield") rows.sort((a, b) => (b.s.yieldNew ?? -1e9) - (a.s.yieldNew ?? -1e9));
+  if (rows.length && !rows.some((p) => p.id === selected.id)) selected = rows[0];
+  $("#vtitle").textContent = { Топ: "Решает топ-менеджмент", Новые: "Новые продукты", Все: "Все продукты" }[vfilter] || vfilter;
+  $("#vsum").innerHTML = `<span><b>${rows.length}</b> продуктов</span><span><b>${rows.reduce((s, p) => s + p.fte, 0)}</b> ставок</span><span>красных: <b>${rows.filter((p) => p.s.productLight === "red").length}</b></span><span>просят: <b>+${rows.reduce((s, p) => s + p.request, 0)}</b></span><span>освобождаем: <b>${(() => { const f = rows.reduce((s, p) => s + (p.s.cut ? p.s.cut.fte : 0), 0); return f ? "−" + f : "—"; })()}</b></span>`;
+  $("#ptable").innerHTML = `<thead><tr><th>Продукт</th><th class="r">Ставки</th><th class="r" title="выручка (или метрика) за год ÷ ставки">Окупаемость<br>ставки</th><th>Светофор<br>продукта</th><th>Светофор<br>команды</th><th>Решение</th></tr></thead><tbody>` +
     rows.map((p) => `<tr class="row ${p.id === selected.id ? "sel" : ""}" data-id="${p.id}">
-      <td><b style="font-weight:600">${p.name}</b> ${p.s.toTop ? `<span class="tag top" title="${p.s.reasons.join(", ")}">топ</span>` : ""}<br><span class="muted small">${vfilter === p.vertical ? "" : p.vertical + " · "}${p.type} · ${p.horizon}${p.s.atRisk ? " · <span style='color:var(--crit)'>под угрозой</span>" : ""}</span></td>
+      <td><b style="font-weight:600">${p.name}</b> ${p.s.toTop ? `<span class="tag top" title="${p.s.reasons.join(", ")}">топ</span>` : ""}<br><span class="muted small">${vfilter === p.vertical ? "" : p.vertical + " · "}${TYPE_SHORT[p.type]} · ${HOR_SHORT[p.horizon]}${p.s.atRisk ? " · <span style='color:var(--crit)'>под угрозой</span>" : ""}</span></td>
       <td class="r">${p.is_new ? `0<br><span class="muted small">+${p.request}</span>` : p.fte}</td>
-      <td>${p.is_new ? `<span class="tag new">новая</span>` : `${light(p.s.productLight)}<br><span class="muted small">${pct(p.s.execNow)} плана</span>`}</td>
+      <td class="r">${p.fte ? `${p.s.weakest ? `<b style="color:var(--crit)">${fmt(p.s.perFte, 1)}</b>` : fmt(p.s.perFte, 1)}<br><span class="muted small">${p.unit === "млн ₽" ? "млн ₽" : p.unit}</span>` : "—"}</td>
+      <td>${p.is_new ? `<span class="tag new">новый</span>` : `${light(p.s.productLight)}<br><span class="muted small">${pct(p.s.execNow)} плана</span>`}</td>
       <td>${p.is_new ? `<span class="muted small">—</span>` : light(p.s.teamLight)}</td>
-      <td>${decisionTag(p)}</td></tr>`).join("") + `</tbody>`;
-  $$("#ptable .row").forEach((tr) => (tr.onclick = () => { selected = PS.find((p) => p.id === tr.dataset.id); renderTable(); renderCard(); }));
-  renderCard();
+      <td>${decisionTag(p)}</td></tr>`).join("") + (rows.length ? "" : `<tr><td colspan="6" class="muted">Нет продуктов по фильтру</td></tr>`) + `</tbody>`;
+  $$("#ptable .row").forEach((tr) => (tr.onclick = () => { selected = PS.find((p) => p.id === tr.dataset.id); renderTable(); }));
+  if (rows.length) renderCard();
 }
+
 function yieldBars(p) {
-  const s = p.s, u = p.unit, mx = Math.max(p.f1, s.runRate) * 1.05 || 1, w = (v) => (v / mx * 100).toFixed(1) + "%";
+  const s = p.s, u = U(p), mx = Math.max(p.f1, s.runRate) * 1.05 || 1, w = (v) => (v / mx * 100).toFixed(1) + "%";
   const bar = (label, v, color) => `<div class="mbar"><span>${label}</span><span class="t"><span style="background:${color}" data-w="${w(v)}"></span></span><span class="v">${fmt(v)}</span></div>`;
-  return `<div class="small muted" style="margin-top:6px">Год 1, ${u}: команда даёт два прогноза — со ставками и без</div>
-    ${p.is_new ? "" : bar("Сейчас (факт × 2)", s.runRate, "var(--neutral-bar)")}
+  return `<div class="small muted" style="margin-top:6px">Год 1, ${u}: команда даёт два прогноза — с новыми ставками и без</div>
+    ${p.is_new ? "" : bar("Сейчас за год", s.runRate, "var(--neutral-bar)")}
     ${bar("Прогноз без +" + p.request, p.f1b, "var(--neutral-bar)")}${bar("Прогноз с +" + p.request, p.f1, "var(--accent)")}
-    <div class="kv"><div class="k">(${fmt(p.f1)} − ${fmt(p.f1b)}) × точность ${pct(s.acc)}${p.is_new ? " (средняя по типу)" : ""} ÷ ${p.request}</div><div class="v"><b>${fmt(s.yieldNew, 1)} на ставку</b></div>
-    ${p.is_new ? "" : `<div class="k">для сравнения: ставка сейчас даёт</div><div class="v">${fmt(s.perFte, 1)}</div>`}</div>`;
+    <div class="kv"><div class="k">Одна новая ставка принесёт в год <span class="small">((${fmt(p.f1)} − ${fmt(p.f1b)}) × точность прошлых прогнозов ${pct(s.acc)}${p.is_new ? ", средняя по цели" : ""} ÷ ${p.request})</span></div><div class="v"><b>${fmt(s.yieldNew, 1)} ${u}</b></div>
+    ${p.is_new ? "" : `<div class="k">Одна ставка приносит сейчас <span class="small">(${fmt(s.runRate)} ÷ ${p.fte})</span></div><div class="v">${fmt(s.perFte, 1)} ${u}</div>`}</div>`;
 }
+
 function renderCard() {
-  const p = selected, s = p.s, a = s.answers, u = p.unit;
+  const p = selected, s = p.s, a = s.answers, u = U(p), b = s.bounds;
+  const tr = s.third === 0 ? `до ${fmt(b[0])} млн` : s.third === 1 ? `${fmt(b[0])}–${fmt(b[1])} млн` : `больше ${fmt(b[1])} млн`;
+  const pts = (n) => plural(n, "балл", "балла", "баллов");
   const who = `<div class="ans" style="animation-delay:0ms"><div class="q"><span class="num">1</span>Кто решает <a class="ref" data-ref="1.3">§1.3</a></div>
-      <div class="a ${s.toTop ? "bad" : ""}">${s.toTop ? "Топ-менеджмент" : "Руководитель вертикали"}</div><div class="small">${s.toTop ? s.reasons.join(", ") : "дешёвый или здоровый продукт — вертикаль решает сама"}</div>
-      <details><summary>расчёт</summary><div class="kv">
-        <div class="k">Стоимость: ${p.fte || p.request} ставок × ${fmt(COST, 1)} + прочие ${fmt(p.other_cost)} млн</div><div class="v">${fmt(p.cost)} млн → ${s.thirdLabel}</div>
-        <div class="k">План полугодия: ${p.is_new ? "нет истории" : pct(s.execNow)}</div><div class="v">${a.qPlan}</div>
-        <div class="k">Окупится: ${a.qPayback === 1 ? "до года" : a.qPayback === 2 ? "за 1–2 года" : "дольше 2 лет"} (прогноз EBITDA)</div><div class="v">${a.qPayback}</div>
-        <div class="k">Эффект доказан: ${p.evidence}</div><div class="v">${a.qEvidence}</div>
-        <div class="k">Неподтверждённых зависимостей: ${p.deps_unconfirmed}</div><div class="v">${a.qDeps}</div>
-        <div class="k"><b>Вероятность провала</b></div><div class="v"><b>${s.prob} → ${s.probLabel}</b></div></div></details></div>`;
+      <div class="a ${s.toTop ? "bad" : ""}">${s.toTop ? "Топ-менеджмент" : "Руководитель вертикали"}</div>
+      <div class="small">Стоимость в год: <b>${fmt(p.cost)} млн ₽</b> → <b>${s.thirdLabel}</b> (${tr}) · вероятность провала: <b>${s.probLabel}</b> (${s.prob} из 12)${s.toTop ? `<br>Почему у топа: ${s.reasons.join(", ")}` : ""}</div>
+      <details><summary>как посчитали</summary><div class="kv">
+        <div class="k">Стоимость в год <span class="small">(${p.fte || p.request} ставок × ${fmt(COST, 1)} млн + прочие ${fmt(p.other_cost)} млн)</span></div><div class="v">${fmt(p.cost)} млн</div>
+        <div class="k">Выполнен ли план <span class="small">(${p.is_new ? "истории нет" : `${pct(s.execNow)}: факт ${fmt(p.fact_h)} из ${fmt(p.plan_h)} ${u}`})</span></div><div class="v">${pts(a.qPlan)}</div>
+        <div class="k">Когда окупится <span class="small">(${a.qPayback === 1 ? "в первый год" : a.qPayback === 2 ? "на второй год" : "позже"}: EBITDA ${fmt(p.e1)} / ${fmt(p.e2)} / ${fmt(p.e3)})</span></div><div class="v">${pts(a.qPayback)}</div>
+        <div class="k">Чем доказан эффект <span class="small">(${p.evidence})</span></div><div class="v">${pts(a.qEvidence)}</div>
+        <div class="k">Сколько команд не подтвердили помощь <span class="small">(${p.deps_unconfirmed})</span></div><div class="v">${pts(a.qDeps)}</div>
+        <div class="k"><b>Вероятность провала</b> <span class="small">(4–6 низкая, 7–9 средняя, 10–12 высокая)</span></div><div class="v"><b>${s.prob}</b></div></div></details></div>`;
   const how = p.is_new
-    ? `<div class="ans" style="animation-delay:100ms"><div class="q"><span class="num">2</span>Как идёт <a class="ref" data-ref="2.1">§2.1</a></div><div class="a">Новая — истории нет</div><div class="small">Светофоры появятся после первого полугодия; точность прогноза берём среднюю по типу «${p.type}» — ${pct(s.acc)}.</div></div>`
+    ? `<div class="ans" style="animation-delay:100ms"><div class="q"><span class="num">2</span>Как идёт <a class="ref" data-ref="2.1">§2.1</a></div><div class="a">Новый продукт — истории нет</div><div class="small">Светофоры появятся после первого полугодия. Точность прогноза берём среднюю по продуктам с той же целью — ${pct(s.acc)}.</div></div>`
     : `<div class="ans" style="animation-delay:100ms"><div class="q"><span class="num">2</span>Как идёт <a class="ref" data-ref="2.1">§2.1</a></div>
-      <div class="a">${light(s.productLight, "продукт " + pct(s.execNow) + " плана")} · ${light(s.teamLight, "команда " + LIGHT[s.teamLight])}</div><div class="small">→ ${s.action} <a class="ref" data-ref="2.2">§2.2</a></div>
-      <details><summary>расчёт</summary><div class="kv">
-        <div class="k">Факт ${fmt(p.fact_h)} из ${fmt(p.plan_h)} ${u}${p.guard_breach ? " · защитная метрика ниже порога" : ""}</div><div class="v">${pct(s.execNow)}</div>
-        <div class="k">Ожидание к концу текущего полугодия</div><div class="v">${pct(p.expected_pct)}${s.atRisk ? " · под угрозой" : ""}</div>
-        <div class="k">Команда: на исправления ${pct(p.fix_share)} времени; A/B доведено ${p.ab_done}, успешных ${p.ab_win}</div><div class="v">${LIGHT[s.teamLight]}</div></div></details></div>`;
+      <div class="a">${light(s.productLight, "продукт: " + LIGHT[s.productLight])} · ${light(s.teamLight, "команда: " + LIGHT[s.teamLight])}</div>
+      <div class="small">Продукт выполнил <b>${pct(s.execNow)}</b> плана (факт ${fmt(p.fact_h)} из ${fmt(p.plan_h)} ${u})${p.guard_breach ? ", защитная метрика ниже порога" : ""}. Команда тратит на исправления <b>${pct(p.fix_share)}</b> времени, довела <b>${p.ab_done}</b> A/B-тестов, успешных <b>${p.ab_win}</b>.</div>
+      <div class="small" style="margin-top:4px">→ <b>${s.action}</b> <a class="ref" data-ref="2.2">§2.2</a></div>
+      <details><summary>пороги</summary><div class="kv"><div class="k">Продукт: зелёный — 90% плана и больше, жёлтый — 70–90%, красный — меньше 70%</div><div class="v"></div>
+        <div class="k">Команда: зелёная — исправления меньше 30% и есть успешные тесты; красная — больше 50% или ни одного теста</div><div class="v"></div>
+        <div class="k">Ожидание к концу текущего полугодия <span class="small">(ниже 70% — «под угрозой»)</span></div><div class="v">${pct(p.expected_pct)}</div></div></details></div>`;
   let staff;
-  if (s.cut) staff = `<div class="a bad">${s.cut.what[0].toUpperCase() + s.cut.what.slice(1)}: −${s.cut.fte} ставок</div><div class="small">${s.cut.why}. Команда переходит в другие продукты, людей не увольняем.</div>`;
-  else if (p.request && s.funded) staff = `<div class="a good">Дать +${s.funded}${s.funded < p.request ? " из " + p.request : ""}</div><div class="small">${s.give.mode}${s.give.why.length ? ": " + s.give.why.join(", ") : ""} · ${s.queue}-й в очереди типа «${p.type}»</div><details><summary>расчёт отдачи</summary>${yieldBars(p)}</details>`;
-  else if (p.request) staff = `<div class="a bad">${s.give.wait ? "Ждёт резерва" : "Не давать +" + p.request}</div><div class="small">${s.give.why.join(", ")}</div><details><summary>расчёт отдачи</summary>${yieldBars(p)}</details>`;
-  else staff = `<div class="a">${s.donor === "кандидат" ? "Кандидат в доноры" : "Ставки не просит"}</div><div class="small">${s.donor === "кандидат" ? s.donorReasons.join(", ") + ". Ставки пока не забираем: разбор причин, решение через полгода." : s.protected ? "Защищён: закон, долгая ставка или команда моложе года." : "Держим курс."}</div>`;
-  $("#pcard").innerHTML = `<div class="sec-h"><h2>${p.name}</h2>${p.is_new ? `<span class="tag new">новая</span>` : ""}</div>
-    <p class="how">${p.vertical} · обещание: ${p.type} · горизонт: ${p.horizon} · ${p.is_new ? "ставок пока нет" : p.fte + " ставок"}${p.request ? ` · просит +${p.request}${p.request_outside && !p.is_new ? " из другой вертикали" : ""}` : ""}</p>
+  if (s.cut) staff = `<div class="a bad">${s.cut.what[0].toUpperCase() + s.cut.what.slice(1)}: −${s.cut.fte} ставок</div><div class="small">Правило «${s.cut.rule}»: ${s.cut.why}. Команда переходит в другие продукты.</div>`;
+  else if (p.request && s.funded) staff = `<div class="a good">Дать +${s.funded}${s.funded < p.request ? " из " + p.request : ""}</div><div class="small">${s.give.mode}${s.give.why.length ? ": " + s.give.why.join(", ") : ""} · ${s.queue}-й в очереди продуктов с той же целью · одна новая ставка принесёт ${fmt(s.yieldNew, 1)} ${u} в год</div><details><summary>как посчитали отдачу</summary>${yieldBars(p)}</details>`;
+  else if (p.request) staff = `<div class="a bad">${s.give.wait ? "Ждёт резерва" : "Не давать +" + p.request}</div><div class="small">Почему: ${s.give.why.join(", ")}. Одна новая ставка принесла бы ${fmt(s.yieldNew, 1)} ${u} в год${p.fte ? `, а сейчас ставка приносит ${fmt(s.perFte, 1)}` : ""}.</div><details><summary>как посчитали отдачу</summary>${yieldBars(p)}</details>`;
+  else staff = `<div class="a">${s.donor === "кандидат" ? "Кандидат в доноры" : "Ставки не просит"}</div><div class="small">${s.donor === "кандидат" ? s.donorReasons.join(", ") + ". Ставки пока не забираем: разбор причин, решение через полгода." : s.protected ? "Защищён: закон, долгая ставка или команда моложе года." : "Держим курс."} Одна ставка приносит ${fmt(s.perFte, 1)} ${u} в год.</div>`;
+  $("#pcard").innerHTML = `<div class="sec-h"><h2>${p.name}</h2>${p.is_new ? `<span class="tag new">новый</span>` : ""}</div>
+    <p class="how">${p.vertical} · ${TYPE_TXT[p.type]} · ${HOR_TXT[p.horizon]} · ${p.is_new ? "ставок пока нет" : p.fte + " ставок"}${p.request ? ` · просит +${p.request}${p.request_outside && !p.is_new ? " из другой вертикали" : ""}` : ""}</p>
     ${who}${how}<div class="ans" style="animation-delay:200ms"><div class="q"><span class="num">3</span>Ставки: дать или забрать <a class="ref" data-ref="2.3">§2.3</a><a class="ref" data-ref="2.4">§2.4</a></div>${staff}</div>
     ${p.assumption ? `<div class="assume">${p.assumption}</div>` : ""}
     ${p.is_new ? "" : `<details style="margin-top:12px" id="scen-box"><summary style="font-size:14px;font-weight:600">Что если передвинуть ставки</summary><div id="scen"></div></details>`}`;
@@ -545,8 +589,8 @@ function renderScenario(p) {
     if (!o) { $("#sc-out").innerHTML = ""; $("#sc-chart").innerHTML = ""; $("#sc-f").textContent = "Поменяйте фильтры."; return; }
     const from = asDonor ? p : o, to = asDonor ? o : p, eff = PMO.scenario(from, to, n), ok = (x, d) => Math.abs(d) / x.fte <= R.maxChange;
     const before = PF.ltm.map((y) => Math.max(0, y.gap_bn)), after = PF.ltm.map((y, i) => Math.max(0, y.gap_bn - eff[i].net / 1000));
-    $("#sc-out").innerHTML = `<div class="o"><div class="small muted">${from.name}</div><div class="value">${from.fte} → ${from.fte - n}</div><div class="small">${ok(from, n) ? "✓ в пределах 20%" : "! больше 20% команды"}</div></div>
-      <div class="o"><div class="small muted">${to.name}</div><div class="value">${to.fte} → ${to.fte + n}</div><div class="small">${ok(to, n) ? "✓ в пределах 20%" : "! больше 20% — частями"}</div></div>
+    $("#sc-out").innerHTML = `<div class="o"><div class="small muted">${from.name}</div><div class="value">${from.fte} → ${from.fte - n}</div><div class="small">${ok(from, n) ? "✓ в пределах 30%" : "! больше 30% команды"}</div></div>
+      <div class="o"><div class="small muted">${to.name}</div><div class="value">${to.fte} → ${to.fte + n}</div><div class="small">${ok(to, n) ? "✓ в пределах 30%" : "! больше 30% — частями"}</div></div>
       <div class="o"><div class="small muted">Выручка компании, год 3</div><div class="value" style="color:${eff[2].net >= 0 ? "var(--good-text)" : "var(--crit)"}">${eff[2].net >= 0 ? "+" : "−"}${fmt(Math.abs(eff[2].net))} млн</div><div class="small">к приросту по LTM</div></div>`;
     const W = 480, H3 = 150, mx = Math.max(0.5, ...before, ...after) * 1.2, yS = (v) => 16 + (H3 - 56) * (1 - v / mx), gx = (W - 20) / 3, bw = 32;
     let svg = `<svg viewBox="0 0 ${W} ${H3}" width="100%" role="img" aria-label="Разрыв LTM до и после">`;
@@ -573,10 +617,10 @@ function openProduct(id) { selected = PS.find((p) => p.id === id); vfilter = sel
 
 /* ---------- тур по экрану (после методики) ---------- */
 const TOUR = [
-  { screen: "company", sel: "#kpi", t: "Итог ревью в четырёх цифрах", x: "Сколько роста не хватает до LTM, сколько продуктов решает топ, сколько ставок нашли и выдаём, доля долгих проектов. ✓ — в норме, ! — нужно внимание." },
-  { screen: "company", sel: "#s-vert", t: "1. Как идут вертикали", x: "Факт против плана по каждой вертикали, сколько красных продуктов, сколько ставок просят и сколько освобождаем. Нажмите строку — откроются продукты вертикали." },
+  { screen: "company", sel: "#kpi", t: "Итог ревью в четырёх цифрах", x: "Сколько роста не хватает до LTM, сколько продуктов решает топ, сколько ставок просят и сколько есть, доля долгих проектов. ✓ — в норме, ! — нужно внимание." },
+  { screen: "company", sel: "#s-vert", t: "1. Вертикали и ставки", x: "Сверху — баланс ставок: сколько занято, свободно, освобождаем и просят, и как закрываем дефицит по правилам. Ниже — вертикали: выполнение плана, окупаемость ставки и итог — отдаёт вертикаль ставки или получает." },
   { screen: "company", sel: "#s-matrix", t: "2. Кто решает", x: "Матрица рисков: стоимость × вероятность провала. Красные клетки и все новые инициативы — к топ-менеджменту. Наведите на точку — увидите расчёт." },
-  { screen: "company", sel: "#s-staff", t: "3. Откуда взять ставки", x: "Слева — что закрываем и сокращаем и почему, по правилам. Справа — кому отдаём: очередь по отдаче, новые инициативы — частями или на дискавери." },
+  { screen: "company", sel: "#s-staff", t: "3. Откуда взять ставки", x: "Слева — откуда берём: резерв и доноры, у каждого — правило и причина. Справа — кому отдаём и сколько: очередь по отдаче, новые — частями или на дискавери; ниже — кому отказали и почему." },
   { screen: "company", sel: "#s-ltm", t: "4. Хватает ли на LTM", x: "Решения ревью двигают мост: закрытия снимают выручку доноров, новые инициативы добавляют. Разрыв к третьему году закрывают только долгие ставки." },
   { screen: "vertical", sel: "#c-card", t: "Карточка продукта — три ответа", x: "Пример из условия — «Помощник продавца»: кто решает, как идёт, дать или забрать ставки. Расчёт раскрывается по «расчёт», там же сценарий «что если передвинуть ставки»." },
 ];
@@ -605,6 +649,7 @@ addEventListener("keydown", (e) => { if (ti < 0) return; if (e.key === "ArrowRig
 addEventListener("resize", () => { if (ti >= 0) place(); });
 
 /* ---------- старт ---------- */
+$("#v-sort").oninput = renderVerticals; $("#p-sort").oninput = () => renderTable(); $("#p-weak").oninput = () => renderTable();
 renderKPI(); renderVerticals(); renderMatrix(); renderStaff(); renderLTM(); renderChips(); renderTable(); wireRefs();
 let seen = false; try { seen = localStorage.getItem("pmo-method-v4") === "1"; } catch (e) {}
 if (!seen) setTimeout(openMethod, 700);

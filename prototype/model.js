@@ -8,10 +8,11 @@
     productLight: { green: 0.9, red: 0.7 },                                                  // 2.1
     teamLight: { greenFix: 0.3, redFix: 0.5 },                                               // 2.1
     giveMinExec: 0.8,                                                                        // 2.3
-    maxChange: 0.2,                                                                          // 2.3
+    maxChange: 0.3,                                                                          // 2.3: не больше ±30% команды за полгода
     weakestShare: 0.2,                                                                       // 2.4
     closeBelow: 0.6,                                                                         // 2.4: донор с планом < 60% — закрываем
-    cutDonor: 0.5, cutMature: 0.3, cutDuplicate: 0.5,                                        // 2.4: сколько ставок высвобождаем
+    cutDonor: 0.3, cutMature: 0.3, cutDuplicate: 0.5,                                        // 2.4: сколько ставок высвобождаем
+    matureGrowth: 0.05,                                                                      // 2.4: зрелый — прогноз роста < 5% в год
     discoveryFte: 3,                                                                         // 2.3: новая без доказательств — дискавери
     typeShares: { "деньги": 0.7, "сделки": 0.15, "внутренняя": 0.15 },                       // 1.1 — доли по типам (задаёт топ; допущение)
   };
@@ -73,6 +74,7 @@
     META = data.meta;
     const ps = data.products.map((p) => ({ ...p }));
     const ex = ps.filter((p) => !p.is_new);
+    META.medianFte = [...ex].map((p) => p.fte).sort((a, b) => a - b)[Math.floor(ex.length / 2)];
     const avgAcc = {};
     ["деньги", "сделки", "внутренняя"].forEach((t) => { const a = ex.filter((p) => p.type === t); avgAcc[t] = a.reduce((x, p) => x + p.accuracy, 0) / a.length; });
     ps.forEach((p) => (p.s = score(p, ps, avgAcc)));
@@ -90,16 +92,20 @@
       if (s.productLight === "red") s.donorReasons.push("красный");
       if (s.weakest) s.donorReasons.push("нижние 20% по отдаче на ставку в своём типе");
       if (p.manual_candidate) s.donorReasons.push(`предложение вертикали: ${p.manual_candidate}`);
+      // 2.4: зрелый — основной продукт без запроса, прогноз без новых ставок растёт < 5% в год, команда не меньше медианной
+      s.growth = s.runRate ? p.f1b / s.runRate - 1 : null;
+      const mature = p.horizon === "ядро" && !p.request && s.productLight !== "red" && s.growth < RULES.matureGrowth && p.fte >= META.medianFte;
       const redTwice = s.productLight === "red" && p.prev_exec != null && p.prev_exec < RULES.productLight.red;
       if (redTwice) {
         const close = s.execNow < RULES.closeBelow;
         s.donor = "донор";
-        s.cut = { what: close ? "закрыть" : "сократить вдвое", fte: close ? p.fte : Math.round(p.fte * RULES.cutDonor),
-          why: close ? `красный второе полугодие подряд и план ниже ${RULES.closeBelow * 100}% (${Math.round(s.execNow * 100)}%)` : "красный второе полугодие подряд" };
+        s.cut = { what: close ? "закрыть" : "сократить на 30%", rule: close ? "красный 2 полугодия, план < 60%" : "красный 2 полугодия, план 60–70%", fte: close ? p.fte : Math.round(p.fte * RULES.cutDonor),
+          why: `красный второе полугодие подряд, план ${Math.round(s.execNow * 100)}% (прошлое полугодие ${Math.round(p.prev_exec * 100)}%)${close ? " — ниже 60%" : ""}` };
       } else if (p.manual_candidate === "дубль") {
-        s.donor = "донор"; s.cut = { what: "объединить с основным", fte: Math.round(p.fte * RULES.cutDuplicate), why: "дублирует другой продукт вертикали" };
-      } else if (p.manual_candidate === "зрелый") {
-        s.donor = "донор"; s.cut = { what: "сократить на 30%", fte: Math.round(p.fte * RULES.cutMature), why: "зрелый продукт: большая команда уже не нужна" };
+        s.donor = "донор"; s.cut = { what: "объединить с основным", rule: "дубль", fte: Math.round(p.fte * RULES.cutDuplicate), why: "дублирует другой продукт вертикали (предложение вертикали)" };
+      } else if (mature) {
+        s.donor = "донор"; s.cut = { what: "сократить на 30%", rule: "зрелый", fte: Math.round(p.fte * RULES.cutMature),
+          why: `зрелый: без новых ставок прогноз ${s.growth < 0 ? "снижается на " + Math.abs(Math.round(s.growth * 1000) / 10).toString().replace(".", ",") : "растёт на " + (Math.round(s.growth * 1000) / 10).toString().replace(".", ",")}% в год (порог роста — 5%), команда ${p.fte} ставок при медиане ${META.medianFte}` };
       } else s.donor = s.donorReasons.length ? "кандидат" : "";
     });
 
@@ -141,14 +147,16 @@
     const ex = ps.filter((p) => !p.is_new), nw = ps.filter((p) => p.is_new);
     const verticals = {};
     ex.forEach((p) => {
-      const v = (verticals[p.vertical] = verticals[p.vertical] || { name: p.vertical, fte: 0, request: 0, revPlan: 0, revFact: 0, ebPlan: 0, ebFact: 0, red: 0, n: 0, top: 0, freed: 0, newReq: 0, newN: 0 });
-      v.fte += p.fte; v.request += p.request; v.n += 1;
-      if (p.type === "деньги") { v.revPlan += p.plan_h; v.revFact += p.fact_h; v.ebPlan += p.ebitda_plan_h; v.ebFact += p.ebitda_fact_h; }
+      const v = (verticals[p.vertical] = verticals[p.vertical] || { name: p.vertical, fte: 0, request: 0, revPlan: 0, revFact: 0, ebPlan: 0, ebFact: 0, red: 0, n: 0, top: 0, freed: 0, newReq: 0, newN: 0, moneyFte: 0, got: 0 });
+      v.fte += p.fte; v.request += p.request; v.n += 1; v.got += p.s.funded || 0;
+      if (p.type === "деньги") { v.revPlan += p.plan_h; v.revFact += p.fact_h; v.ebPlan += p.ebitda_plan_h; v.ebFact += p.ebitda_fact_h; v.moneyFte += p.fte; }
       if (p.s.productLight === "red") v.red += 1;
       if (p.s.toTop) v.top += 1;
       if (p.s.cut) v.freed += p.s.cut.fte;
     });
-    nw.forEach((p) => { verticals[p.vertical].newReq += p.request; verticals[p.vertical].newN += 1; });
+    nw.forEach((p) => { const v = verticals[p.vertical]; v.newReq += p.request; v.newN += 1; v.got += p.s.funded || 0; });
+    // окупаемость ставки вертикали: выручка за год ÷ ставки денежных продуктов; баланс: освобождаем − получаем
+    Object.values(verticals).forEach((v) => { v.perFte = (v.revFact * 2) / v.moneyFte; v.balance = v.freed - v.got; v.exec = v.revFact / v.revPlan; });
     // 2.5 — мост LTM по годам, млрд ₽: действующие (одобренный запрос — прогноз со ставками, иначе без),
     // минус то, что теряем у доноров, плюс профинансированные новые
     const money = (p) => p.type === "деньги";
@@ -164,7 +172,12 @@
     const requestsExist = ex.reduce((x, p) => x + p.request, 0), requestsNew = nw.reduce((x, p) => x + p.request, 0);
     const funded = ps.reduce((x, p) => x + (p.s.funded || 0), 0);
     const longFte = ex.filter((p) => p.horizon === "долгая").reduce((x, p) => x + p.fte, 0);
-    return { verticals: Object.values(verticals), ltm, requestsExist, requestsNew, funded, freed: META.freed, budget: META.budgetAll, longFte,
+    // воронка дефицита ставок
+    const refused = ex.filter((p) => p.request && !p.s.funded).reduce((x, p) => x + p.request, 0);
+    const deferred = nw.reduce((x, p) => x + (p.request - (p.s.funded || 0)), 0);
+    const partial = ex.filter((p) => p.request && p.s.funded).reduce((x, p) => x + (p.request - p.s.funded), 0);
+    const funnel = { asked: requestsExist + requestsNew, budget: META.budgetAll, deficit: requestsExist + requestsNew - META.budgetAll, refused, deferred, partial, funded, left: META.budgetAll - funded };
+    return { verticals: Object.values(verticals), ltm, requestsExist, requestsNew, funded, freed: META.freed, budget: META.budgetAll, longFte, funnel,
       top: ex.filter((p) => p.s.toTop), cuts: ex.filter((p) => p.s.cut), newOnes: nw };
   }
 
