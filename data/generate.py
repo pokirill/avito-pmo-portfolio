@@ -178,7 +178,7 @@ def main():
             e1=round(f[0] - cost, 0), e2=round(f[1] - cost * 1.02, 0), e3=round(f[2] - cost * 1.04, 0),
             evidence=ev, deps_unconfirmed=rn.choice([0, 1, 2, 3]), deps_confirmed=0, fix_share=None, ab_done=None, ab_win=None,
             expected_pct=None, guard_breach=False, legal=False, team_age_years=0, manual_candidate="",
-            fte_plan_y1=req, request_outside=True, assumption="Новая инициатива: истории нет, точность — средняя по типу обещания."))
+            fte_plan_y1=req, request_outside=True, assumption="Новая инициатива: истории нет, точность — средняя по цели."))
 
     # Резерв компании сейчас (свободные ставки) и цель доли долгих ставок
     meta = dict(total_fte=1500, fte_in_products=sum(p["fte"] for p in products), reserve_new_now=40, long_bets_target=0.10, cost_per_fte=COST_PER_FTE,

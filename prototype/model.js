@@ -92,7 +92,7 @@
       s.donorReasons = [];
       if (s.protected) { s.donor = "защищён"; s.checks = [{ n: 1, q: "Защищён: закон, долгая ставка до контрольной точки, команда моложе года", hit: true, d: p.legal ? "закон или регулятор" : p.horizon === "долгая" ? "долгая ставка" : "команда моложе года" }]; return; }
       if (s.productLight === "red") s.donorReasons.push("красный");
-      if (s.weakest) s.donorReasons.push("нижние 20% по отдаче на ставку в своём типе");
+      if (s.weakest) s.donorReasons.push("нижние 20% по окупаемости ставки среди той же цели");
       if (p.manual_candidate) s.donorReasons.push(`предложение вертикали: ${p.manual_candidate}`);
       // 2.4: зрелый — основной продукт без запроса, прогноз без новых ставок растёт < 5% в год, команда не меньше медианной
       s.growth = s.runRate ? p.f1b / s.runRate - 1 : null;
@@ -108,7 +108,7 @@
         { n: 4, q: "Дубль другого продукта (предлагает вертикаль)", hit: p.manual_candidate === "дубль", d: p.manual_candidate === "дубль" ? "да" : "нет" },
         { n: 5, q: "Зрелый: основной, не просит ставок, рост прогноза < 5%, команда больше медианы", hit: mature,
           d: `${s.mature.core ? "основной ✓" : "не основной ✗"} · ${s.mature.noAsk ? "не просит ✓" : "просит ✗"} · рост ${s.growth == null ? "—" : (s.growth >= 0 ? "+" : "−") + (Math.abs(Math.round(s.growth * 1000)) / 10).toString().replace(".", ",") + "%"} ${s.mature.slow ? "✓" : "✗"} · команда ${p.fte} при медиане ${META.medianFte} ${s.mature.big ? "✓" : "✗"}` },
-        { n: 6, q: "Красный впервые или нижние 20% по окупаемости ставки в своём типе", hit: false, d: "" },
+        { n: 6, q: "Красный впервые или нижние 20% по окупаемости ставки среди той же цели", hit: false, d: "" },
       ];
       if (redTwice) {
         const close = s.execNow < RULES.closeBelow;
@@ -153,7 +153,7 @@
       ps.filter((p) => p.type === t && p.s.give && p.s.give.ok).sort((a, b) => b.s.yieldNew - a.s.yieldNew).forEach((p, i) => {
         p.s.queue = i + 1;
         if (p.s.give.amount <= left) { left -= p.s.give.amount; p.s.funded = p.s.give.amount; }
-        else { p.s.funded = 0; p.s.give = { ok: false, wait: true, why: [`ждёт резерва: бюджет типа «${t}» исчерпан`] }; }
+        else { p.s.funded = 0; p.s.give = { ok: false, wait: true, why: [`ждёт резерва: бюджет цели «${t}» исчерпан`] }; }
       });
     });
     return ps;
