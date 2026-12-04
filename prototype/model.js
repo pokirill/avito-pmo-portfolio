@@ -7,7 +7,7 @@
     growthShare: 0.05,                                                                       // 1.1 п.3
     productLight: { green: 0.9, red: 0.7 },                                                  // 2.1
     teamLight: { greenFix: 0.3, redFix: 0.5 },                                               // 2.1
-    giveMinExec: 0.8,                                                                        // 2.3
+    verticalMinExec: 0.8,                                                                    // 2.5: разбор стратегии вертикали
     maxChange: 0.3,                                                                          // 2.3: не больше ±30% команды за полгода
     weakestShare: 0.2,                                                                       // 2.4
     closeBelow: 0.6,                                                                         // 2.4: донор с планом < 60% — закрываем
@@ -97,7 +97,7 @@
       if (p.manual_candidate) s.donorReasons.push(`предложение вертикали: ${p.manual_candidate}`);
       // 2.4: зрелый — основной продукт без запроса, прогноз без новых ставок растёт < 5% в год, команда не меньше медианной
       s.growth = s.runRate ? p.f1b / s.runRate - 1 : null;
-      const mature = p.horizon === "ядро" && !p.request && s.productLight !== "red" && s.growth < RULES.matureGrowth && p.fte >= META.medianFte;
+      const mature = s.productLight !== "red" && s.growth < RULES.matureGrowth && p.fte >= META.medianFte;   // 2.4: выполняет план, не растёт, большая команда
       const redTwice = s.productLight === "red" && p.prev_exec != null && p.prev_exec < RULES.productLight.red;
       const pc = (x) => Math.round(x * 100) + "%";
       // 2.4 — проверки по порядку; первое совпадение решает
@@ -107,8 +107,8 @@
         { n: 2, q: "Красный второе полугодие подряд, сейчас план < 60%", hit: redTwice && s.execNow < RULES.closeBelow, d: p.prev_exec != null ? `прошлое полугодие ${pc(p.prev_exec)}, сейчас ${pc(s.execNow)}` : `сейчас ${pc(s.execNow)}, прошлого нет` },
         { n: 3, q: "Красный второе полугодие подряд, сейчас план 60–70%", hit: redTwice && s.execNow >= RULES.closeBelow, d: "" },
         { n: 4, q: "Дубль другого продукта (предлагает вертикаль)", hit: p.manual_candidate === "дубль", d: p.manual_candidate === "дубль" ? "да" : "нет" },
-        { n: 5, q: "Зрелый: уже зарабатывает, не просит ставок, рост прогноза < 5%, команда больше медианы", hit: mature,
-          d: `${s.mature.core ? "уже зарабатывает ✓" : "ставка на рост ✗"} · ${s.mature.noAsk ? "не просит ✓" : "просит ✗"} · рост ${s.growth == null ? "—" : (s.growth >= 0 ? "+" : "−") + (Math.abs(Math.round(s.growth * 1000)) / 10).toString().replace(".", ",") + "%"} ${s.mature.slow ? "✓" : "✗"} · команда ${p.fte} при медиане ${META.medianFte} ${s.mature.big ? "✓" : "✗"}` },
+        { n: 5, q: "Зрелый: без новых ставок вырастет меньше чем на 5%, команда больше медианы", hit: mature,
+          d: `рост ${s.growth == null ? "—" : (s.growth >= 0 ? "+" : "−") + (Math.abs(Math.round(s.growth * 1000)) / 10).toString().replace(".", ",") + "%"} ${s.mature.slow ? "✓" : "✗"} · команда ${p.fte} при медиане ${META.medianFte} ${s.mature.big ? "✓" : "✗"}` },
         { n: 6, q: "Красный впервые или нижние 20% по окупаемости ставки среди той же цели", hit: false, d: "" },
       ];
       if (redTwice) {
@@ -138,7 +138,6 @@
       const why = [];
       if (s.productLight === "red") why.push("продукт красный");
       if (s.teamLight === "red") why.push("команда красная");
-      if (s.execNow < RULES.giveMinExec) why.push("план < 80%");
       if (s.yieldNew <= 0) why.push("новые ставки не дают прироста");
       if (s.donor === "кандидат" || s.donor === "донор") why.push("кандидат в доноры");
       const parts = p.request / p.fte > RULES.maxChange;
@@ -177,7 +176,7 @@
     // 2.5 — решения по вертикалям: лимит = нынешний − итог; разбор стратегии — план < 80% и окупаемость ставки ниже средней по компании
     const vs = Object.values(verticals);
     META.companyPerFte = vs.reduce((x, v) => x + v.revFact * 2, 0) / vs.reduce((x, v) => x + v.moneyFte, 0);
-    vs.forEach((v) => { v.review = v.exec < RULES.giveMinExec && v.perFte < META.companyPerFte; v.reviewOk = !v.review || v.got <= v.freed; });
+    vs.forEach((v) => { v.review = v.exec < RULES.verticalMinExec && v.perFte < META.companyPerFte; v.reviewOk = !v.review || v.got <= v.freed; });
     // 2.5 — мост LTM по годам, млрд ₽: действующие (одобренный запрос — прогноз со ставками, иначе без),
     // минус то, что теряем у доноров, плюс профинансированные новые
     const money = (p) => p.type === "деньги";
