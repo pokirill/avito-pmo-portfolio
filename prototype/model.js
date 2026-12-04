@@ -14,7 +14,6 @@
     cutDonor: 0.3, cutMature: 0.3, cutDuplicate: 0.5,                                        // 2.4: сколько ставок высвобождаем
     matureGrowth: 0.05,                                                                      // 2.4: зрелый — прогноз роста < 5% в год
     discoveryFte: 3,                                                                         // 2.3: новая без доказательств — дискавери
-    typeShares: { "деньги": 0.7, "сделки": 0.15, "внутренняя": 0.15 },                       // 1.1 — доли по типам (задаёт топ; допущение)
   };
   const THIRD = ["дешёвая треть", "средняя треть", "дорогая треть"];
   let META = {};
@@ -84,7 +83,9 @@
       const arr = ex.filter((p) => p.type === t).sort((a, b) => a.s.perFte - b.s.perFte);
       const k = Math.max(1, Math.round(arr.length * RULES.weakestShare));
       arr.slice(0, k).forEach((p) => (p.s.weakest = true));
-      META.weakLine = META.weakLine || {}; META.weakLine[t] = arr[k - 1].s.perFte;   // граница нижних 20% в типе
+      META.weakLine = META.weakLine || {}; META.weakLine[t] = arr[k - 1].s.perFte;   // граница нижних 20% в цели
+      // средняя окупаемость ставки в цели = годовой результат всех продуктов цели ÷ их ставки
+      META.avgPerFte = META.avgPerFte || {}; META.avgPerFte[t] = arr.reduce((x, p) => x + p.s.runRate, 0) / arr.reduce((x, p) => x + p.fte, 0);
     });
     ex.forEach((p) => {
       const s = p.s;
@@ -106,8 +107,8 @@
         { n: 2, q: "Красный второе полугодие подряд, сейчас план < 60%", hit: redTwice && s.execNow < RULES.closeBelow, d: p.prev_exec != null ? `прошлое полугодие ${pc(p.prev_exec)}, сейчас ${pc(s.execNow)}` : `сейчас ${pc(s.execNow)}, прошлого нет` },
         { n: 3, q: "Красный второе полугодие подряд, сейчас план 60–70%", hit: redTwice && s.execNow >= RULES.closeBelow, d: "" },
         { n: 4, q: "Дубль другого продукта (предлагает вертикаль)", hit: p.manual_candidate === "дубль", d: p.manual_candidate === "дубль" ? "да" : "нет" },
-        { n: 5, q: "Зрелый: основной, не просит ставок, рост прогноза < 5%, команда больше медианы", hit: mature,
-          d: `${s.mature.core ? "основной ✓" : "не основной ✗"} · ${s.mature.noAsk ? "не просит ✓" : "просит ✗"} · рост ${s.growth == null ? "—" : (s.growth >= 0 ? "+" : "−") + (Math.abs(Math.round(s.growth * 1000)) / 10).toString().replace(".", ",") + "%"} ${s.mature.slow ? "✓" : "✗"} · команда ${p.fte} при медиане ${META.medianFte} ${s.mature.big ? "✓" : "✗"}` },
+        { n: 5, q: "Зрелый: уже зарабатывает, не просит ставок, рост прогноза < 5%, команда больше медианы", hit: mature,
+          d: `${s.mature.core ? "уже зарабатывает ✓" : "ставка на рост ✗"} · ${s.mature.noAsk ? "не просит ✓" : "просит ✗"} · рост ${s.growth == null ? "—" : (s.growth >= 0 ? "+" : "−") + (Math.abs(Math.round(s.growth * 1000)) / 10).toString().replace(".", ",") + "%"} ${s.mature.slow ? "✓" : "✗"} · команда ${p.fte} при медиане ${META.medianFte} ${s.mature.big ? "✓" : "✗"}` },
         { n: 6, q: "Красный впервые или нижние 20% по окупаемости ставки среди той же цели", hit: false, d: "" },
       ];
       if (redTwice) {
@@ -144,17 +145,17 @@
       s.give = why.length ? { ok: false, why } : { ok: true, amount: parts ? Math.max(1, Math.floor(p.fte * RULES.maxChange)) : p.request, mode: parts ? "частями" : "целиком", why: parts ? ["больше 30% команды — частями"] : [] };
     });
 
-    // 2.3–2.4 — бюджет и очередь: (резерв + ставки доноров) × доля типа; внутри типа — по отдаче
+    // 2.3–2.4 — бюджет и одна общая очередь: (резерв + ставки доноров);
+    // цели сравниваем без рублей: отдача новой ставки ÷ средняя окупаемость ставки в той же цели
     const freed = ex.filter((p) => p.s.cut).reduce((x, p) => x + p.s.cut.fte, 0);
     META.budgetAll = META.reserve_new_now + freed;
     META.freed = freed;
-    ["деньги", "сделки", "внутренняя"].forEach((t) => {
-      let left = Math.round(META.budgetAll * RULES.typeShares[t]);
-      ps.filter((p) => p.type === t && p.s.give && p.s.give.ok).sort((a, b) => b.s.yieldNew - a.s.yieldNew).forEach((p, i) => {
-        p.s.queue = i + 1;
-        if (p.s.give.amount <= left) { left -= p.s.give.amount; p.s.funded = p.s.give.amount; }
-        else { p.s.funded = 0; p.s.give = { ok: false, wait: true, why: [`ждёт резерва: бюджет цели «${t}» исчерпан`] }; }
-      });
+    let left = META.budgetAll;
+    ps.forEach((p) => { if (p.request) p.s.relYield = p.s.yieldNew / META.avgPerFte[p.type]; });
+    ps.filter((p) => p.s.give && p.s.give.ok).sort((a, b) => b.s.relYield - a.s.relYield).forEach((p, i) => {
+      p.s.queue = i + 1;
+      if (p.s.give.amount <= left) { left -= p.s.give.amount; p.s.funded = p.s.give.amount; }
+      else { p.s.funded = 0; p.s.give = { ok: false, wait: true, why: ["ждёт резерва: бюджета не хватило"] }; }
     });
     return ps;
   }
