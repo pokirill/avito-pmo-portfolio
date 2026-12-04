@@ -5,7 +5,7 @@
 """
 import csv, json, random, os
 
-random.seed(int(os.environ.get("SEED", "26")))
+random.seed(int(os.environ.get("SEED", "26")))  # фиксированный seed — данные воспроизводимы
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 VERTICALS = ["Авто", "Товары", "Недвижимость", "Услуги", "Работа", "Горизонталь"]
